@@ -49,6 +49,8 @@ con su **Malla 2026** y su **malla anterior** (8 mallas en total).
 ## Archivos
 - `index.html` — la app completa (incluye la pantalla de bienvenida y meta tags Open Graph).
 - `data.js` — las 8 mallas.
+- `horario/` — generador de horarios (otoño 2027): `datos.js` trae secciones, mallas y equivalencias;
+  `motor.js` busca las combinaciones; `puente.js` lee el avance marcado en la página principal.
 - `horarios.js` — horarios y profesores por ramo (editable a mano cada semestre; opcional).
 - `og.png` — imagen de previsualización al compartir el enlace (1200×630). Debe ir junto al index.
 
