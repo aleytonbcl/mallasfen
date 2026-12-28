@@ -83,7 +83,8 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:700 17px Gabarito,sans-s
 .cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:10px}
 .nav{display:flex;gap:6px;align-items:center}.nav .bt{padding:0;width:46px;font-size:20px}
 .datos{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0 0 12px}.datos div{display:flex;gap:7px;align-items:baseline}.datos b{font:700 24px Gabarito,sans-serif}
-.aviso{border:1.5px solid var(--rojo);border-radius:12px;padding:12px 16px;margin-bottom:14px;line-height:1.4}.aviso ul{margin:6px 0;padding-left:20px}.aviso .bt{margin:8px 8px 0 0}
+.aviso{border:1.5px solid var(--rojo);border-radius:12px;padding:12px 16px;margin-bottom:14px;line-height:1.4}.aviso.grave{background:light-dark(#ffe3e6,#4a1623);border-width:3px}.ops .tp{color:var(--rojo);font-weight:700;display:block}
+.aviso ul{margin:6px 0;padding-left:20px}.aviso .bt{margin:8px 8px 0 0}
 #grilla{display:grid;grid-template-columns:50px repeat(5,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;background-color:var(--bg);background-image:linear-gradient(var(--lin) 1px,transparent 1px),linear-gradient(90deg,var(--lin) 1px,transparent 1px);background-size:14px 14px}
 #grilla>*{border:0;border-bottom:1px solid var(--lin);min-height:62px;padding:0;background:none}
 #grilla .dh{min-height:36px;display:grid;place-items:center;font-weight:700;background:var(--ink);color:var(--sobre)}
@@ -184,7 +185,8 @@ function calcular() {
   res = its.length ? Motor.buscar(its, st.pref) : { ops: [] }; res.its = its; res.choque = null;
   if (its.length && !res.ops.length) {
     res.choque = Motor.pares(its, st.pref);
-    res.porAyu = st.pref.ayu === 'sin' && Motor.buscar(its, { ...st.pref, ayu: 'tope' }, { max: 1, tiempo: 200 }).ops.length > 0;
+    const con = st.pref.ayu === 'sin' ? Motor.buscar(its, { ...st.pref, ayu: 'tope' }, { max: 1, tiempo: 300 }).ops[0] : null;
+    res.porAyu = !!con; res.ayuTope = con ? con.ayuTope : 0;
     Object.assign(res, Motor.buscar(its, st.pref, { soltar: true }));
   }
   cual = 0; pintarHoja();
@@ -266,7 +268,7 @@ function panelPref() {
   <fieldset><legend>Entre qué horas</legend><div class="dos"><label>Desde<select id="desde">${BLOQ.map((b, i) => `<option value="${i}" ${i === p.desde ? 'selected' : ''}>${hora(i)}</option>`).join('')}</select></label><label>Hasta<select id="hastah">${BLOQ.map((b, i) => `<option value="${i}" ${i === p.hasta ? 'selected' : ''}>${horaF(i)}</option>`).join('')}</select></label></div>
   ${p.bloqueo.length ? `<p class="sua" style="margin-top:8px">Marcaste ${p.bloqueo.length === 1 ? '1 bloque' : p.bloqueo.length + ' bloques'} en que no puedes. <button class="lnk" id="libera">Liberar</button></p>` : '<p class="sua" style="margin-top:8px">¿Trabajas a cierta hora? Toca ese bloque en el horario y lo dejo libre.</p>'}</fieldset>
   <fieldset><legend>Qué te importa</legend>${Object.keys(PESOS).map(k => `<div class="peso"><span>${PESOS[k]}</span><div class="seg" role="group" aria-label="${PESOS[k]}">${['Da igual', 'Algo', 'Mucho'].map((t, i) => `<button data-peso="${k}" data-v="${i}" aria-pressed="${p.pesos[k] === i}">${t}</button>`).join('')}</div></div>`).join('')}</fieldset>
-  <fieldset class="rad"><legend>Ayudantías</legend>${[['sin', 'Las quiero todas, sin ningún tope'], ['tope', 'Acepto que una ayudantía tope con otra cosa, si no hay más remedio'], ['no', 'No voy a ayudantías: no las cuentes']].map(([v, t]) => `<label><input type="radio" name="ayu" id="ayu-${v}" value="${v}" ${p.ayu === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>`;
+  <fieldset class="rad"><legend>Ayudantías</legend>${[['sin', 'Las quiero todas, sin ningún tope'], ['tope', 'Acepto topes de ayudantía si no hay más remedio. Con 2 o más te aviso, porque es difícil que lo autoricen'], ['no', 'No voy a ayudantías: no las cuentes']].map(([v, t]) => `<label><input type="radio" name="ayu" id="ayu-${v}" value="${v}" ${p.ayu === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>`;
 }
 function pintarPanel() {
   const ancho = matchMedia('(min-width:1000px)').matches, tab = ancho && st.tab === 'ver' ? 'tomar' : st.tab, lado = $('lado'), y = lado.scrollTop;
@@ -294,12 +296,16 @@ function pintarHoja() {
   $('tit').textContent = !res.its || !res.its.length ? 'Elige qué ramos quieres tomar' : o ? `Opción ${cual + 1} de ${res.ops.length}` : 'No encontré un horario';
   $('ant').disabled = $('sig').disabled = res.ops.length < 2; $('copiar').hidden = !o;
   let av = '';
-  if (res.choque) av += `<div class="aviso"><b>No se puede tomar todo junto.</b>${res.choque.length ? `<ul>${res.choque.map(x => `<li>${x[0]} y ${x[1]} topan en todas sus secciones.</li>`).join('')}</ul>` : ' De a dos calzan, pero no todos a la vez.'}${res.porAyu ? '<p>El tope es solo por ayudantías.</p><button class="bt pri" data-acc="tope">Aceptar topes de ayudantía</button>' : ''}${o ? `<p style="margin-top:8px">Mientras tanto, esta opción deja fuera: <b>${o.fuera.join(', ')}</b>.</p>` : ''}</div>`;
+  if (res.choque) av += `<div class="aviso"><b>No se puede tomar todo junto.</b>${res.choque.length ? `<ul>${res.choque.map(x => `<li>${x[0]} y ${x[1]} topan en todas sus secciones.</li>`).join('')}</ul>` : ' De a dos calzan, pero no todos a la vez.'}${res.porAyu ? `<p>El tope es solo por ayudantías.${res.ayuTope >= 2 ? ' Aun así, son ' + res.ayuTope + ' las que chocan y es probable que la Escuela no lo autorice.' : ''}</p><button class="bt pri" data-acc="tope">Ver cómo quedaría con el tope</button>` : ''}${o ? `<p style="margin-top:8px">Mientras tanto, esta opción deja fuera: <b>${o.fuera.join(', ')}</b>.</p>` : ''}</div>`;
   else if (o && o.malas) {
     const ds = o.rompe.filter(x => x[0] === 'd').map(x => DIAS[x[1]].toLowerCase()), q2 = [ds.length && 'ir el ' + ds.join(' y el '), o.rompe.includes('h') && 'clases fuera de tus horas', o.rompe.includes('b') && 'un bloque que marcaste ocupado'].filter(Boolean);
     av += `<div class="aviso"><b>${cual ? 'Esta opción' : 'Ningún horario cumple todo. El más cercano'} tiene ${q2.join(', ')}.</b> ${o.malas === 1 ? 'Es 1 bloque, marcado' : 'Son ' + o.malas + ' bloques, marcados'} en rojo.${p.ayu !== 'no' && o.ramos.some(r => r.ayu.some(Boolean)) ? '<br><button class="bt" data-acc="noayu">Probar sin contar ayudantías</button>' : ''}</div>`;
   }
-  if (o && o.topes) av += `<div class="aviso">${o.topes === 1 ? 'Hay 1 bloque' : 'Hay ' + o.topes + ' bloques'} donde topa una ayudantía. Pregunta en Secretaría si el portal te deja inscribirlo así.</div>`;
+  if (o && o.topes.length) {
+    const de = k => nom(o.ramos.find(r => r.key === k)), grave = o.ayuTope >= 2;
+    const li = o.topes.map(t => `<li>${DIAS[t.d]} ${hora(t.b)}: ${t.ramos.map(([k, a]) => (a ? 'ayudantía de ' : 'cátedra de ') + de(k)).join(' con ')}</li>`).join('');
+    av += `<div class="aviso ${grave ? 'grave' : ''}" role="alert"><b>${grave ? `Alerta: ${o.ayuTope} ayudantías topan. Es probable que la Escuela no lo autorice.` : 'Ojo: 1 ayudantía topa con una cátedra.'}</b><ul>${li}</ul>${grave ? 'Consulta en Secretaría antes de postular, o cambia alguno de estos ramos.' : 'Pregunta en Secretaría si te dejan inscribirlo así.'}${grave ? '<br><button class="bt" data-acc="sintope">Buscar sin topes</button>' : ''}</div>`;
+  }
   if (res.sinOpcion && res.sinOpcion.length) av += `<div class="aviso">No dejaste ninguna sección o electivo marcado para: ${res.sinOpcion.join(', ')}.</div>`;
   $('aviso').innerHTML = av;
   $('datos').innerHTML = o ? [[o.dias, o.dias === 1 ? 'día en la U' : 'días en la U'], [o.ventanas, o.ventanas === 1 ? 'ventana' : 'ventanas'], ...(o.minutos ? [[mins(o.minutos), 'de espera a la semana']] : []), ...(o.entra >= 0 ? [[hora(o.entra), 'lo más temprano'], [horaF(o.sale), 'lo más tarde']] : [])].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('') : '';
@@ -310,12 +316,12 @@ function pintarHoja() {
     for (let d = 0; d < 5; d++) {
       const ps = o ? o.ramos.flatMap(r => [r.cat[d] >> b & 1 && [r, 0], r.ayu[d] >> b & 1 && !(r.cat[d] >> b & 1) && [r, 1]].filter(Boolean)) : [];
       const fuera = !p.dias[d] || b < p.desde || b > p.hasta, bq = p.bloqueo.includes(d * 9 + b);
-      h += ps.length ? `<div class="oc">${ps.map(([r, a]) => `<div class="bl ${col[r.key]} ${a ? 'ay' : ''} ${fuera || bq ? 'mal' : ''}" title="${nom(r)}"><div class="lar">${nom(r)}</div><div class="cor">${r.code}</div><span>${a ? 'Ayud.' : r.secs.map(i => RAMOS[r.code].s[i][0]).filter(Boolean).slice(0, 3).join(' o ')}</span></div>`).join('')}</div>`
+      h += ps.length ? `<div class="oc">${ps.map(([r, a]) => `<div class="bl ${col[r.key]} ${a ? 'ay' : ''} ${fuera || bq || ps.length > 1 ? 'mal' : ''}" title="${nom(r)}"><div class="lar">${nom(r)}</div><div class="cor">${r.code}</div><span>${a ? 'Ayud.' : r.secs.map(i => RAMOS[r.code].s[i][0]).filter(Boolean).slice(0, 3).join(' o ')}</span></div>`).join('')}</div>`
         : `<button class="lib ${fuera || bq ? 'bloq' : ''}" data-bq="${d * 9 + b}" aria-pressed="${bq}" aria-label="${DIAS[d]} ${hora(b)}: ${bq ? 'no puedes, tocar para liberar' : 'libre, tocar si no puedes'}">${bq ? 'No puedo' : ''}</button>`;
     }
   }
   $('grilla').innerHTML = h;
-  $('ops').innerHTML = res.ops.length > 1 ? res.ops.map((x, i) => { let m = ''; for (let b = 0; b <= 8; b++) for (let d = 0; d < 5; d++) { const r = x.ramos.find(r => (r.cat[d] | r.ayu[d]) >> b & 1); m += `<i class="${r ? 'x ' + col[r.key] : ''}"></i>`; } return `<button data-op="${i}" aria-pressed="${i === cual}"><span class="mini">${m}</span>${x.dias} días, ${x.ventanas} vent.</button>`; }).join('') : '';
+  $('ops').innerHTML = res.ops.length > 1 ? res.ops.map((x, i) => { let m = ''; for (let b = 0; b <= 8; b++) for (let d = 0; d < 5; d++) { const r = x.ramos.find(r => (r.cat[d] | r.ayu[d]) >> b & 1); m += `<i class="${r ? 'x ' + col[r.key] : ''}"></i>`; } return `<button data-op="${i}" aria-pressed="${i === cual}"><span class="mini">${m}</span>${x.dias} días, ${x.ventanas} vent.${x.ayuTope ? `<span class="tp">${x.ayuTope === 1 ? '1 ayud. topa' : x.ayuTope + ' ayud. topan'}</span>` : ''}</button>`; }).join('') : '';
   $('lista').innerHTML = o ? o.ramos.map(r => {
     const ss = r.secs.map(i => RAMOS[r.code].s[i]), fijo = st.sec[r.code] && st.sec[r.code].length < RAMOS[r.code].s.length, puede = !r.grupo && RAMOS[r.code].s.length > r.secs.length;
     return `<li class="${col[r.key]}"><i></i><div><b>${nom(r)}</b><p class="sua">${cod(r.code)}${r.grupo ? ', ' + UNO[r.grupo] : ''}${RAMOS[r.code].src ? ', horario según Secretaría' : ''}</p>${ss.map(s => `<p>${s[0] ? 'Sección ' + s[0] + ', ' : ''}${s[1] || 'profesor por confirmar'}${s[4] ? ', en inglés' : ''}</p>`).join('')}<p class="sua">${horario(ss[0])}${ss.length > 1 ? '. Mismo horario en las ' + ss.length : ''}</p></div>${fijo ? `<button class="lnk" data-suelta="${r.code}">Soltar</button>` : puede ? `<button class="lnk" data-fija="${r.code}" data-ss="${r.secs}">Fijar</button>` : '<span></span>'}</li>`;
@@ -363,6 +369,7 @@ $('hoja').addEventListener('click', e => {
   else if (d.fija) { st.sec[d.fija] = d.ss.split(',').map(Number); cambio(); }
   else if (d.suelta) { delete st.sec[d.suelta]; cambio(); }
   else if (d.acc === 'tope') { st.pref.ayu = 'tope'; cambio(); }
+  else if (d.acc === 'sintope') { st.pref.ayu = 'sin'; cambio(); }
   else if (d.acc === 'noayu') { st.pref.ayu = 'no'; cambio(); }
 });
 $('copiar').onclick = async () => {

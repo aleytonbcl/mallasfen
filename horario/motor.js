@@ -24,7 +24,7 @@ const Motor = (() => {
   const mascara = hs => { const r = [0, 0, 0, 0, 0]; for (const h of hs) r[h / NB | 0] |= 1 << h % NB; return r; };
   const choca = (a, b) => (a[0] & b[0]) || (a[1] & b[1]) || (a[2] & b[2]) || (a[3] & b[3]) || (a[4] & b[4]);
 
-  const VIOLA = 1000, TOPE_AYU = 45, FUERA = 1e6;
+  const VIOLA = 1000, TOPE_AYU = 300, FUERA = 1e6;
 
   // items: [{key, nombre, grupo, ops:[{code, secs:[indices]}]}]
   function preparar(items, pref) {
@@ -162,10 +162,15 @@ const Motor = (() => {
       else continue;
       malas++;
     }
-    let topes = 0;
-    if (pref.ayu === 'tope') { const acc = [0, 0, 0, 0, 0]; for (const x of ramos) for (let d = 0; d < ND; d++) { const v = x.cat[d] | x.ayu[d]; topes += bits(acc[d] & v); acc[d] |= v; } }
+    // Bloques con tope y cuántas ayudantías distintas están metidas en alguno
+    const topes = [], conTope = new Set();
+    if (pref.ayu === 'tope') for (let d = 0; d < ND; d++) for (let b = 0; b < NB; b++) {
+      const aca = ramos.filter(x => (x.cat[d] | x.ayu[d]) >> b & 1); if (aca.length < 2) continue;
+      topes.push({ d, b, ramos: aca.map(x => [x.key, x.ayu[d] >> b & 1 && !(x.cat[d] >> b & 1) ? 1 : 0]) });
+      aca.forEach(x => { if (x.ayu[d] >> b & 1) conTope.add(x.key); });
+    }
     return {
-      ramos, fuera, v: r.v, cost: r.cost, dias, topes, malas, rompe: [...new Set(rompe)],
+      ramos, fuera, v: r.v, cost: r.cost, dias, topes, malas, rompe: [...new Set(rompe)], ayuTope: conTope.size,
       ventanas: ds.reduce((a, x) => a + x.v, 0), minutos: ds.reduce((a, x) => a + x.min, 0),
       entra: act.length ? Math.min(...act.map(x => x.p)) : -1, sale: act.length ? Math.max(...act.map(x => x.u)) : -1
     };
