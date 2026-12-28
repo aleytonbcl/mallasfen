@@ -341,6 +341,7 @@ header{background:var(--navy-deep);color:#fff;padding:20px 24px 18px;display:fle
 .gradewrap input{background:var(--card)}
 .drawer .addrow{width:100%;min-height:42px;border:1.5px solid var(--line);border-radius:10px;font-weight:600;font-size:14.5px}.drawer .addrow:hover{border-color:var(--tit)}
 .capturing .curso .nm{hyphens:manual;overflow-wrap:normal}.capturing .col{flex:0 0 190px}.capturing .curso .sc{display:none}
+.ajeno{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:#ffe14d;color:#18225c;padding:14px 24px;font-size:16px}.ajeno p{flex:1 1 340px}.ajeno .pri2{background:#18225c;border-color:#18225c;color:#fff}.ajeno .ghost:not(.pri2){background:#fff;border-color:#18225c;color:#18225c}
 /* ---------- botones principales y catálogo de secciones ---------- */
 .ghost{min-height:42px;display:inline-flex;align-items:center;color:var(--ink)}
 .ghost.pri{background:var(--gold);border-color:var(--gold);color:#18225c;font-weight:700}.ghost.pri:hover{background:#ffd61f;border-color:#ffd61f;color:#18225c}
@@ -414,6 +415,10 @@ header{background:var(--navy-deep);color:#fff;padding:20px 24px 18px;display:fle
   <div class="lic-line" id="licLine"></div>
 </header>
 
+<div class="ajeno" id="ajeno" hidden>
+  <p><b>Este avance es de quien te mandó el enlace, no tuyo.</b> Puedes mirarlo, pero no se guarda en tu navegador.</p>
+  <button class="ghost pri2" id="ajMio">Ir a mi malla</button><button class="ghost" id="ajCopia">Usarlo como mío</button>
+</div>
 <div class="kpis">
   <div class="kpi">
     <svg class="ring" viewBox="0 0 52 52" aria-hidden="true">
@@ -507,7 +512,8 @@ header{background:var(--navy-deep);color:#fff;padding:20px 24px 18px;display:fle
   <div class="sub" id="shotMenuTitle">Compartir imagen</div>
   <button data-shot="download">⬇️ Descargar PNG</button>
   <button data-shot="copy">📋 Copiar imagen</button>
-  <button data-shot="link" id="shotLinkBtn">🔗 Copiar enlace</button>
+  <button data-shot="link" id="shotLinkBtn">🔗 Enlace con mi avance</button>
+  <button data-shot="sitio" id="shotSitio">🌐 Enlace de la página, sin mis datos</button>
 </div>
 
 <div class="modal-bg" id="calcBg" role="dialog" aria-modal="true" aria-labelledby="calcTitle">
@@ -598,7 +604,8 @@ function loadState(){
   return {st:s.st||{}, nt:s.nt||{}, ev:s.ev||{}, track:s.track||'magister'};
 }
 let S = loadState();
-const save = () => store.set('mf:'+tagOf(), JSON.stringify(S));
+let ajeno = null;   // tag de la malla cuando se está mirando el avance de otra persona: no se guarda nada
+const save = () => { if (!ajeno) store.set('mf:'+tagOf(), JSON.stringify(S)); };
 
 /* ---------- helpers ---------- */
 const $ = q => document.querySelector(q);
@@ -641,6 +648,7 @@ document.addEventListener('click', e=>{
   const tk = e.target.closest('[data-track]'); if (tk){ S.track=tk.dataset.track; save(); renderAll(); }
 });
 function switchMalla(){
+  if (ajeno) finAjeno();   // al cambiar de malla vuelve a lo propio
   store.set('mf:prog',programa); store.set('mf:plan',plan);
   S = loadState(); sel = null; closeDrawer(); renderAll(); maybeOnboard();
 }
@@ -1534,11 +1542,11 @@ async function outputCanvas(canvas, how, name){
 function openShotMenu(anchorEl, ctx){
   shotCtx = ctx;
   const m = $('#shotMenu');
-  $('#shotLinkBtn').style.display = ctx.link ? '' : 'none';
+  $('#shotLinkBtn').style.display = $('#shotSitio').style.display = ctx.link ? '' : 'none';
   $('#shotMenuTitle').textContent = ctx.title || 'Compartir imagen';
   m.classList.add('show');
   const r = anchorEl.getBoundingClientRect();
-  const mw = 200;
+  const mw = 290;
   let left = r.left; if (left+mw > innerWidth-8) left = innerWidth-mw-8;
   m.style.left = Math.max(8,left)+'px';
   m.style.top = (r.bottom+6)+'px';
@@ -1553,6 +1561,7 @@ $('#shotMenu').addEventListener('click', async e=>{
   const how = b.dataset.shot;
   $('#shotMenu').classList.remove('show');
   if (how==='link'){ shotCtx.link(); return; }
+  if (how==='sitio'){ const u = location.origin + '/'; navigator.clipboard?.writeText ? navigator.clipboard.writeText(u).then(()=>toast('Copiado: solo la página, sin tu avance'),()=>prompt('Copia el enlace:',u)) : prompt('Copia el enlace:',u); return; }
   toast('Generando imagen…');
   const canvas = await shotCtx.make();
   await outputCanvas(canvas, how, shotCtx.name||'mallas-fen');
@@ -1573,7 +1582,7 @@ $('#btnShare').onclick = (e)=>{
     name:`malla-fen-${tagOf()}`,
     link:()=>{
       const url = location.origin + location.pathname + '#' + packState();
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(()=>toast('Enlace copiado'),()=>prompt('Copia el enlace:',url));
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(()=>toast('Copiado: quien lo abra verá tu avance'),()=>prompt('Copia el enlace:',url));
       else prompt('Copia el enlace:', url);
     },
     make:()=> shoot(inner=>{
@@ -1716,18 +1725,24 @@ function initHash(){
   if (!d) return false;
   const dot = d.tag.indexOf('_');
   plan = d.tag.slice(0, dot); programa = d.tag.slice(dot+1);
-  store.set('mf:prog', programa); store.set('mf:plan', plan);
-  const prev = loadState();
-  if (Object.keys(prev.st).length &&
-      !confirm('Este enlace trae un avance compartido. ¿Reemplazar tu avance guardado de esta malla?')){
-    S = prev;
-  } else {
-    S = d.S; save();
-    setTimeout(()=>toast('Avance cargado desde el enlace'), 400);
-  }
+  S = d.S; ajeno = tagOf();
   history.replaceState(null,'',location.pathname + location.search);
   return true;
 }
+
+function pintarAjeno(){ $('#ajeno').hidden = !ajeno; }
+function finAjeno(){ ajeno = null; pintarAjeno(); }
+$('#ajMio').onclick = ()=>{
+  finAjeno(); programa = store.get('mf:prog') || 'ic_la'; plan = store.get('mf:plan') || 'new';
+  S = loadState(); sel = null; closeDrawer(); renderAll();
+  if (store.get('mf:seen')) maybeOnboard(); else showWelcome();
+};
+$('#ajCopia').onclick = ()=>{
+  let mio = null; try{ mio = JSON.parse(store.get('mf:'+tagOf())) }catch(e){}
+  if (mio && Object.keys(mio.st||{}).length && !confirm('Ya tienes un avance guardado en esta malla. ¿Lo reemplazo por este?')) return;
+  finAjeno(); store.set('mf:prog',programa); store.set('mf:plan',plan); store.set('mf:seen','1'); save(); renderAll();
+  toast('Listo, ahora este avance es el tuyo');
+};
 
 /* ---------- pantalla de bienvenida ---------- */
 let wProg = null, wPlan = 'new';
@@ -1754,6 +1769,7 @@ function renderWelcome(){
   $('#wGo').disabled = !wProg;
 }
 function showWelcome(){
+  if (ajeno) finAjeno();
   wProg = null; wPlan = plan || 'new';
   renderWelcome();
   $('#welcome').classList.add('show');
@@ -1783,8 +1799,7 @@ function renderAll(){ renderSelects(); renderGrid(); renderKpis(); }
 
 const cameFromLink = initHash();
 if (cameFromLink){
-  store.set('mf:seen','1');
-  renderAll();
+  renderAll(); pintarAjeno();
 } else if (store.get('mf:seen')){
   renderAll();
   maybeOnboard();
