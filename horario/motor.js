@@ -152,10 +152,16 @@ const Motor = (() => {
       const it = fijos[i]; if (s < 0) { fuera.push(it.nombre); return; }
       const c = it.c[s]; ramos.push({ key: it.key, nombre: it.nombre, grupo: it.grupo, code: c.code, secs: c.secs, cat: c.cat, ayu: c.ayu });
     });
-    const dias = r.v.filter(Boolean).length, ds = r.v.map(m => DIA[m]);
+    return medir(ramos, pref, fuera, r.cost);
+  }
+
+  // Todo lo que se muestra de un horario ya armado. ramos: [{key, nombre, grupo, code, secs, cat, ayu}]
+  function medir(ramos, pref, fuera = [], cost = 0) {
+    const semana = [0, 1, 2, 3, 4].map(d => ramos.reduce((a, x) => a | x.cat[d] | x.ayu[d], 0));
+    const dias = semana.filter(Boolean).length, ds = semana.map(m => DIA[m]);
     const act = ds.filter(x => x.n), rompe = [];
     let malas = 0;
-    for (let d = 0; d < ND; d++) for (let b = 0; b < NB; b++) if (r.v[d] >> b & 1) {
+    for (let d = 0; d < ND; d++) for (let b = 0; b < NB; b++) if (semana[d] >> b & 1) {
       if (!pref.dias[d]) rompe.push('d' + d);
       else if (b < pref.desde || b > pref.hasta) rompe.push('h');
       else if (pref.bloqueo.includes(d * NB + b)) rompe.push('b');
@@ -170,7 +176,7 @@ const Motor = (() => {
       aca.forEach(x => { if (x.ayu[d] >> b & 1) conTope.add(x.key); });
     }
     return {
-      ramos, fuera, v: r.v, cost: r.cost, dias, topes, malas, rompe: [...new Set(rompe)], ayuTope: conTope.size,
+      ramos, fuera, v: semana, cost, dias, topes, malas, rompe: [...new Set(rompe)], ayuTope: conTope.size,
       ventanas: ds.reduce((a, x) => a + x.v, 0), minutos: ds.reduce((a, x) => a + x.min, 0),
       entra: act.length ? Math.min(...act.map(x => x.p)) : -1, sale: act.length ? Math.max(...act.map(x => x.u)) : -1
     };
@@ -183,5 +189,10 @@ const Motor = (() => {
       if (its[i].c.every(a => its[j].c.every(b => a.code === b.code || choca(a.dura, b.dura)))) r.push([its[i].nombre, its[j].nombre]);
     return r;
   }
-  return { buscar, pares, mascara, DIA };
+  // Una sección suelta como máscaras, según cómo se cuenten las ayudantías
+  function seccion(code, i, ayu) {
+    const s = RAMOS[code].s[i], cat = mascara(s[2]), a = ayu === 'no' ? [0, 0, 0, 0, 0] : mascara(s[3]), v = cat.map((x, d) => x | a[d]);
+    return { cat, ayu: a, v, dura: ayu === 'tope' ? cat : v };
+  }
+  return { buscar, pares, medir, seccion, choca, mascara, DIA };
 })();
