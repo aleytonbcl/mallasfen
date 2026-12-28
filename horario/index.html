@@ -106,6 +106,7 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:700 17px Gabarito,sans-s
 .c0{--c:light-dark(#ffe95c,#7a6500)}.c1{--c:light-dark(#ffb3d1,#8a2f58)}.c2{--c:light-dark(#b5f29a,#2f6b2a)}.c3{--c:light-dark(#ffc58a,#8a4a12)}.c4{--c:light-dark(#a9dcff,#1f5a86)}.c5{--c:light-dark(#d9c2ff,#573b94)}.c6{--c:light-dark(#9ff0dc,#176456)}.c7{--c:light-dark(#ffa99c,#8f3527)}.c8{--c:light-dark(#dfe08a,#5c5d1c)}.c9{--c:light-dark(#cdd3e6,#4a5278)}
 #panel:empty{padding:0}
 .plan,main{max-width:calc(1400px + 2*max(4vw,16px))}
+.fe{margin:10px 0 4px}.eleg{padding:0 0 12px}.eleg b{font-size:17px;margin-left:4px}.hallae{max-height:420px;overflow-y:auto;border:1.5px solid var(--lin);border-radius:12px;margin-bottom:14px}.hallae label{display:flex;gap:12px;padding:10px 12px;border-bottom:1px solid var(--lin);cursor:pointer;line-height:1.35}.hallae label:last-child{border:0}.hallae label:hover{background:var(--cam)}.hallae label.si{background:light-dark(#e4f8df,#1b3a2b)}.hallae b{font-weight:650;display:block}.hallae small{display:block;font-size:13.5px;color:var(--sua)}.hallae small.ok{color:light-dark(#1c7d48,#6fd19a)}.hallae small.mal2{color:var(--rojo)}.hallae:empty{display:none}
 .pista{font-size:14.5px;margin-top:20px}
 .ops{display:flex;gap:10px;overflow-x:auto;padding:12px 3px 6px}.ops button{flex:none;width:112px;border:0;border-radius:12px;background:var(--bg);padding:9px;text-align:left;font-size:13px;line-height:1.25}.ops button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}.tp{color:var(--rojo);font-weight:700;display:block}
 .mini{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5px;margin-bottom:6px}.mini i{height:7px;background:var(--cam);border-radius:1.5px}.mini i.x{background:var(--c)}
@@ -155,7 +156,7 @@ const LLAVE = 'horario-fen-2027-1';
 const EN_SITIO = /pages\.dev$|^localhost$/.test(location.hostname);
 const prefBase = () => ({ dias: [1, 1, 1, 1, 1], desde: 0, hasta: 8, bloqueo: [], ayu: 'sin', pesos: { ventanas: 2, dias: 1, tarde: 0, temprano: 0, almuerzo: 1, parejo: 0 } });
 const ejemplo = () => ({ plan: 'old_la', ok: { old_la: PLANES.old_la.filter(r => r.s < 6).map(r => r.i) }, tomo: ['NEG310', 'FIN415', 'MKT355', 'CON360', 'NEG260'], el: { LIB: 1 }, elSel: {}, sec: {}, extra: [], pref: prefBase(), ej: true, tab: 'tomar', fav: [], amigo: null, z: 'ramos' });
-let st = ejemplo(), res = { ops: [] }, cual = 0, ver = null, pila = [], antes = '', abiertos = new Set(), reloj = 0, q = '';
+let st = ejemplo(), res = { ops: [] }, cual = 0, ver = null, pila = [], antes = '', abiertos = new Set(), reloj = 0, q = '', qe = '', fe = '', calza = false;
 
 const plan = () => PLANES[st.plan], esp = () => st.plan.slice(4), ok = () => st.ok[st.plan] || (st.ok[st.plan] = []);
 const cod = c => 'EN' + c, hora = b => BLOQ[b][0].replace(/^0/, ''), horaF = b => BLOQ[b][1].replace(/^0/, '');
@@ -194,8 +195,11 @@ function pedidos() {
   }
   for (const c of st.extra) its.push({ key: c, nombre: RAMOS[c].n, cr: RAMOS[c].cr, grupo: null, ops: [{ code: c, secs: st.sec[c] || todas(c) }] });
   const usados = new Set(its.flatMap(i => i.ops.map(o => o.code)));
-  for (const t in TIPO) for (let k = 0; k < Math.min(st.el[t] || 0, cupos(t).length); k++)
-    its.push({ key: t + k, nombre: UNO[t], cr: t === 'LIB' || t === 'ESO' ? 2 : 6, grupo: t, ops: elegidos(t).filter(c => !usados.has(c)).map(c => ({ code: c, secs: st.sec[c] || todas(c) })) });
+  for (const t in TIPO) {
+    const n = Math.min(st.el[t] || 0, cupos(t).length), sel = elegidos(t), libre = st.elSel[t] ? porDefecto(t).filter(c => !sel.includes(c)) : [];
+    for (let k = 0; k < n; k++) { const suelto = st.elSel[t] && k >= sel.length; // pidió más cupos que ramos elegidos: el resto, cualquiera
+      its.push({ key: t + k, nombre: UNO[t], cr: t === 'LIB' || t === 'ESO' ? 2 : 6, grupo: t, sim: suelto ? 1 : 0, ops: (suelto ? libre : sel).filter(c => !usados.has(c)).map(c => ({ code: c, secs: st.sec[c] || todas(c) })) }); }
+  }
   return its;
 }
 const total = () => pedidos().reduce((a, i) => a + i.cr, 0);
@@ -270,13 +274,17 @@ function panelTomar() {
     let g = '';
     return `<div class="ramo"><div class="fila"><div style="flex:1"><b>${TIPO[x]}</b><small>${max ? 'Te quedan ' + max : 'Los tienes todos'}</small></div><div class="paso"><button data-el="${x}" data-d="-1" ${n ? '' : 'disabled'} aria-label="Quitar uno">−</button><output>${n}</output><button data-el="${x}" data-d="1" ${n < max ? '' : 'disabled'} aria-label="Agregar uno">+</button></div></div>`
       + (n && pide ? `<p class="nota">Pide ${pide} créditos aprobados y llevas ${creditosOk()}.</p>` : '')
-      + (n ? `<div class="fila"><small style="flex:1">${st.elSel[x] ? 'Busco entre los ' + sel.length + ' que elegiste' : 'Me da lo mismo cuál: busco entre ' + sel.length}</small><button class="lnk" data-abre="e${x}" aria-expanded="${ab}">${ab ? 'Cerrar' : 'Elegir cuáles'}</button></div>` : '')
-      + (n && ab ? `<div class="secs"><div><button class="lnk" data-todos="${x}">Me da lo mismo</button> <button class="lnk" data-ninguno="${x}">Desmarcar todos</button></div>${ops.map(([c, f, gr]) => (gr && gr !== g ? (g = gr, `<h3 style="margin-top:10px">${gr}</h3>`) : '') + `<label class="${sel.includes(c) ? '' : 'no'}">${chk(`data-eo="${x}" data-c="${c}"`, sel.includes(c))}<span><b>${RAMOS[c].n}</b> ${cod(c)}<br>${RAMOS[c].s.map(horario).filter((v, i, a) => a.indexOf(v) === i).join('<br>')}${f ? `<br><span style="color:var(--rojo)">${f}</span>` : ''}</span></label>`).join('')}</div>` : '') + '</div>';
+      + (n || st.elSel[x] ? `<div class="fila"><small style="flex:1">${st.elSel[x] ? (n >= sel.length ? 'Tomo ' + (sel.length === 1 ? 'este' : 'estos ' + sel.length) + (n > sel.length ? ' y ' + (n - sel.length) + ' cualquiera' : '') : 'Tomo ' + n + ' de estos ' + sel.length + ', el que mejor calce') : 'Me da lo mismo cuál: busco entre ' + sel.length}</small><button class="lnk" data-abre="e${x}" aria-expanded="${ab}">${ab ? 'Cerrar' : 'Ver lista'}</button></div>` : '')
+      + (st.elSel[x] ? `<div class="chips eleg">${sel.map(c => `<button class="chip" aria-pressed="true" data-saca="${c}" data-t="${x}" aria-label="Quitar ${RAMOS[c].n}">${RAMOS[c].n} <b aria-hidden="true">×</b></button>`).join('')}</div>` : '')
+      + ((n || st.elSel[x]) && ab ? `<div class="secs">${st.elSel[x] ? `<div><button class="lnk" data-todos="${x}">Volver a "me da lo mismo"</button></div>` : ''}${ops.map(([c, f, gr]) => { const on = !!st.elSel[x] && sel.includes(c); return (gr && gr !== g ? (g = gr, `<h3 style="margin-top:10px">${gr}</h3>`) : '') + `<label>${chk(`data-eo="${x}" data-c="${c}"`, on)}<span><b>${RAMOS[c].n}</b> ${cod(c)}<br>${RAMOS[c].s.map(horario).filter((v, i, a) => a.indexOf(v) === i).join('<br>')}${f ? `<br><span style="color:var(--rojo)">${f}</span>` : ''}</span></label>`; }).join('')}</div>` : '') + '</div>';
   }).join('');
   return `<div class="cred ${t > 34 ? 'pasa' : ''}"><b>${t} créditos</b> <span class="sua">${t > 34 ? 'El máximo normal es 34: necesitas una solicitud' : t && t < 18 ? 'El mínimo normal es 18' : 'de un máximo de 34'}</span><div class="barra"><i style="width:${Math.min(100, t / 34 * 100)}%"></i></div></div>
   <h2 style="margin:18px 0 4px">Puedes tomar</h2>${si.map(r => filaRamo(r)).join('') || '<p class="sua">Con lo que marcaste no queda ningún ramo obligatorio disponible. Revisa la pestaña Aprobados.</p>'}
   ${blOn.map(r => filaRamo(r, faltan(r))).join('')}
-  <h2 style="margin:24px 0 4px">Electivos y libres</h2>${els}
+  <h2 style="margin:24px 0 8px">Electivos y libres</h2>
+  <input type="search" id="buscae" placeholder="Yoga, marketing, lunes 13:25, en inglés…" aria-label="Buscar electivos y libres" autocomplete="off">
+  <div class="chips fe">${Object.keys(TIPO).filter(x => plan().some(r => r.t === x)).map(x => `<button class="chip" data-fe="${x}" aria-pressed="${fe === x}">${UNO[x].replace(' o Profesional', '')}</button>`).join('')}<button class="chip" data-calza="1" aria-pressed="${calza}">Solo los que calzan</button></div>
+  <div id="hallae" aria-live="polite"></div>${els}
   <h2 style="margin:24px 0 8px">Agregar otro ramo</h2><input type="search" id="busca" placeholder="Nombre, código o profesor" aria-label="Buscar ramo" value=""><div id="hallados"></div>
   ${st.extra.map(c => `<div class="ramo"><div class="fila"><label>${chk(`data-extra="${c}"`, true)}<span><b>${RAMOS[c].n}</b><small>${RAMOS[c].cr} créditos, ${cod(c)}</small></span></label><button class="lnk" data-abre="x${c}">Secciones</button></div>${abiertos.has('x' + c) ? `<div class="secs">${secciones(c)}</div>` : ''}</div>`).join('')}
   <details ${abiertos.has('blo') ? 'open' : ''} data-det="blo" style="margin-top:16px"><summary>Te faltan requisitos (${blOff.length})</summary>${blOff.map(r => filaRamo(r, faltan(r))).join('')}</details>
@@ -303,9 +311,35 @@ function pintarPanel() {
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
   $('panel').innerHTML = tab === 'ok' ? panelOk() : tab === 'tomar' ? panelTomar() : tab === 'pref' ? panelPref() : '';
   $('hoja').hidden = !ancho && tab !== 'ver';
-  if ($('busca')) { $('busca').value = q; hallar(); }
+  if ($('busca')) { $('busca').value = q; hallar(); $('buscae').value = qe; hallarE(); }
   lado.scrollTop = y;
   if (sel) { const f = $('panel').querySelector(sel); if (f) f.focus({ preventScroll: true }); }
+}
+// Marca o desmarca un electivo. El primero que se marca reemplaza al "me da lo mismo".
+function elige(t, c) {
+  if (st.extra.includes(c)) { st.extra = st.extra.filter(x => x !== c); return cambio(); }
+  if (!cupos(t).length) { st.extra.push(c); avisar(`Ya completaste ${TIPO[t].toLowerCase()}, así que lo agregué como ramo extra`); return cambio(); }
+  const a = alterna(st.elSel[t] || [], c); if (a.length) { st.elSel[t] = a; st.el[t] = Math.max(1, st.el[t] || 0); } else delete st.elSel[t];
+  cambio();
+}
+// Todos los electivos en una sola lista: cada ramo va al primer tipo donde le queda cupo
+function electivos() {
+  const m = new Map(); for (const t in TIPO) if (plan().some(r => r.t === t)) for (const [c, f] of opcionesDe(t)) { const y = m.get(c); if (!y || (!y.cupo && cupos(t).length)) m.set(c, { c, t, f, cupo: cupos(t).length }); }
+  return [...m.values()];
+}
+function hallarE() {
+  const ps = (plano(qe.trim()).match(/(?:lunes|martes|miercoles|jueves|viernes)\s+\d\S*|\S+/g) || []).map(x => x.replace(/\s+/, ' ')), caja = $('hallae');
+  if (!ps.length && !fe && !calza) { caja.innerHTML = ''; return; }
+  const o = actual(), otros = o ? o.ramos.filter(r => !r.grupo).map(r => Motor.seccion(r.code, r.secs[0], st.pref.ayu)) : [];
+  const cabe = c => RAMOS[c].s.some((s, i) => { const x = Motor.seccion(c, i, st.pref.ayu); return s[2].length && otros.every(y => !Motor.choca(x.dura, y.dura)); });
+  const de = x => plano([cod(x.c), RAMOS[x.c].n, TIPO[x.t], x.f && 'requisito', ...RAMOS[x.c].s.flatMap(s => [s[1], s[4] ? 'en ingles' : '', ...s[2].map(h => DIAS[h / 9 | 0] + ' ' + BLOQ[h % 9][0] + ' ' + hora(h % 9))])].join(' '));
+  const marcado = x => st.extra.includes(x.c) || (st.elSel[x.t] || []).includes(x.c);
+  let l = electivos().filter(x => (!fe || opcionesDe(fe).some(y => y[0] === x.c)) && (t => ps.every(p => t.includes(p)))(ps.length ? de(x) : '')).map(x => ({ ...x, ...(fe ? { t: fe } : {}), ca: cabe(x.c) }));
+  if (calza) l = l.filter(x => x.ca);
+  const ini = x => ps.length && plano(RAMOS[x.c].n).split(' ').some(w => w.startsWith(ps[0])) ? 0 : 1;
+  l.sort((a, b) => ini(a) - ini(b) || !!a.f - !!b.f || b.ca - a.ca || (RAMOS[a.c].n < RAMOS[b.c].n ? -1 : 1));
+  caja.innerHTML = `<p class="sua" style="padding:4px 0">${l.length === 1 ? '1 ramo' : l.length + ' ramos'}${l.length && ps.length ? '. Con Enter marcas el primero' : ''}</p><div class="hallae">` + l.slice(0, 40).map(x => { const r = RAMOS[x.c], hs = r.s.map(horario).filter((v, i, a) => a.indexOf(v) === i);
+    return `<label class="${marcado(x) ? 'si' : ''}">${chk(`data-eo="${x.t}" data-c="${x.c}"`, marcado(x))}<span><b>${r.n}</b><small>${cod(x.c)}, ${UNO[x.t].toLowerCase()}, ${r.cr} créditos</small><small>${hs.slice(0, 3).join('<br>')}${hs.length > 3 ? '<br>y ' + (hs.length - 3) + ' horarios más' : ''}</small>${x.f ? `<small class="mal2">${x.f}</small>` : otros.length && r.s.some(s => s[2].length) ? `<small class="${x.ca ? 'ok' : 'mal2'}">${x.ca ? 'Calza con tus ramos' : 'Topa con el horario que estás viendo'}</small>` : ''}</span></label>`; }).join('') + '</div>' + (l.length > 40 ? '<p class="sua">Hay más. Escribe algo para acotar.</p>' : '');
 }
 const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function hallar() {
@@ -351,7 +385,7 @@ function pintarHoja() {
   $('grilla').innerHTML = h;
   $('ops').hidden = !!ver;
   $('ops').innerHTML = res.ops.length > 1 ? res.ops.map((x, i) => `<button data-op="${i}" aria-pressed="${i === cual}">${mini(x)}${x.dias} días, ${x.ventanas} vent.${x.ayuTope ? `<span class="tp">${x.ayuTope === 1 ? '1 ayud. topa' : x.ayuTope + ' ayud. topan'}</span>` : ''}</button>`).join('') : '';
-  pintarZona();
+  pintarZona(); if ($('hallae')) hallarE();
 }
 
 // Lo que está en pantalla: una opción del buscador o un horario guardado
@@ -466,20 +500,23 @@ $('panel').addEventListener('click', e => {
   else if (d.abre) { abiertos.has(d.abre) ? abiertos.delete(d.abre) : abiertos.add(d.abre); pintarPanel(); }
   else if (d.el) { st.el[d.el] = Math.max(0, Math.min((st.el[d.el] || 0), cupos(d.el).length) + +d.d); cambio(); }
   else if (d.todos) { delete st.elSel[d.todos]; cambio(); }
-  else if (d.ninguno) { st.elSel[d.ninguno] = []; cambio(); }
+  else if (d.saca) elige(d.t, d.saca);
+  else if (d.fe) { fe = fe === d.fe ? '' : d.fe; pintarPanel(); }
+  else if (d.calza) { calza = !calza; pintarPanel(); }
   else if (d.pre) { PRE[d.pre](st.pref); cambio(); }
   else if (d.dia) { st.pref.dias[d.dia] = st.pref.dias[d.dia] ? 0 : 1; cambio(); }
   else if (d.peso) { st.pref.pesos[d.peso] = +d.v; cambio(); }
   else if (b.id === 'libera') { st.pref.bloqueo = []; cambio(); }
 });
 $('panel').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.det; if (k) e.target.open ? abiertos.add(k) : abiertos.delete(k); }, true);
-$('panel').addEventListener('input', e => { if (e.target.id === 'busca') { q = e.target.value; hallar(); } });
+$('panel').addEventListener('input', e => { if (e.target.id === 'busca') { q = e.target.value; hallar(); } if (e.target.id === 'buscae') { qe = e.target.value; hallarE(); } });
+$('panel').addEventListener('keydown', e => { if (e.target.id === 'buscae' && e.key === 'Enter') { e.preventDefault(); const c = $('hallae').querySelector('input'); if (c && qe.trim()) { const d = c.dataset; qe = ''; elige(d.eo, d.c); } } });
 $('panel').addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (d.tomo) { st.tomo = alterna(st.tomo, d.tomo); cambio(); }
   else if (d.extra) { st.extra = alterna(st.extra, d.extra); if (t.checked) q = ''; cambio(); }
   else if (d.sec) { const a = alterna(st.sec[d.sec] || todas(d.sec), +d.i).sort((x, y) => x - y); if (a.length === RAMOS[d.sec].s.length) delete st.sec[d.sec]; else st.sec[d.sec] = a; cambio(); }
-  else if (d.eo) { st.elSel[d.eo] = alterna(elegidos(d.eo), d.c); cambio(); }
+  else if (d.eo) elige(d.eo, d.c);
   else if (t.id === 'hasta' && t.value !== '') { st.ok[st.plan] = plan().filter(r => r.s <= +t.value).map(r => r.i); st.tomo = st.tomo.filter(x => !ok().includes(x)); cambio(); }
   else if (t.id === 'desde') { st.pref.desde = +t.value; if (st.pref.hasta < st.pref.desde) st.pref.hasta = 8; cambio(); }
   else if (t.id === 'hastah') { st.pref.hasta = +t.value; if (st.pref.hasta < st.pref.desde) st.pref.desde = 0; cambio(); }

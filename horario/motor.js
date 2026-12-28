@@ -87,7 +87,7 @@ const Motor = (() => {
       for (let j = 0; j < i; j++) if (sel[j] >= 0) {
         const cj = fijos[j].c[sel[j]].code;
         if (cj === code) return false;
-        if (it.grupo && fijos[j].grupo === it.grupo && cj > code) return false;
+        if (it.grupo && fijos[j].grupo === it.grupo && fijos[j].sim === it.sim && cj > code) return false;
       }
       return true;
     };
