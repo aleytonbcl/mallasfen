@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horario FEN otoño 2027</title>
+<meta name="description" content="Arma tu horario de otoño 2027 en la FEN: elige carrera, malla y ramos, y encuentra las mejores combinaciones sin topes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12162c);--ink:light-dark(#18225c,#e8ebff);--sua:light-dark(#4d5684,#aab2de);--lin:light-dark(#d3e1f5,#2a3160);--cam:light-dark(#eef4fd,#1b2142);--rojo:light-dark(#c8233f,#ff8c9d);--tinta:light-dark(#2340c4,#93a6ff);--sobre:light-dark(#fff,#10142a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.1;margin:0}h2{font-size:22px}h3{font-size:17px}
+p{margin:0}button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.bt{min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:10px;background:var(--bg);font-weight:600}.bt.pri{background:var(--ink);color:var(--sobre)}
+.sua{color:var(--sua);font-size:14.5px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:light-dark(#18225c,#0b0f22);color:#fff;padding:22px max(4vw,16px) 20px}
+header>div{max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:14px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,4vw,44px)}header p{color:#cdd6ff}
+.fechas{font-size:15px;border-left:3px solid #ffe14d;padding-left:12px;color:#fff}
+.plan{display:flex;flex-wrap:wrap;gap:12px;align-items:end;max-width:1400px;margin:auto;padding:16px max(4vw,16px)}
+.plan label{font-weight:600;font-size:15px;display:grid;gap:4px;flex:1 1 260px;max-width:460px}
+select,input[type=search]{min-height:44px;font-size:16px;border:1.5px solid var(--sua);border-radius:10px;background:var(--bg);padding:6px 12px;width:100%}
+.ej{flex:1 1 300px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<header><div>
+  <div><a href="../" style="color:#ffe14d;font-weight:600;display:inline-block;padding:6px 0">‹ Volver a Mallas FEN</a><h1>Arma tu horario</h1><p>FEN, Universidad de Chile. Otoño 2027. Hecho por estudiantes, no es un sitio oficial.</p></div>
+  <p class="fechas">Toma de ramos: martes 29 de diciembre, 12:00, a lunes 4 de enero, 10:00.<br>Resultados: martes 12 de enero, 16:00.</p>
+</div></header>
+<div class="plan">
+  <label>Carrera<select id="carrera"><option value="la">Ingeniería Comercial, Administración</option><option value="le">Ingeniería Comercial, Economía</option><option value="ca">Contador Auditor</option><option value="ii">Información y Control de Gestión</option></select></label>
+  <label>Malla<select id="malla"><option value="old">Anterior (ENGEP305, tres dígitos)</option><option value="new">2026 (ENGEP3005, cuatro dígitos)</option></select></label>
+  <div class="ej" id="ej"><span class="sua">Estás viendo un ejemplo.</span><button class="bt pri" id="cero">Empezar con lo mío</button></div>
+</div>
+
+<style>
+main{max-width:1400px;margin:auto;padding:0 max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.tabs{display:flex;gap:4px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:2px solid var(--ink)}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:8px;background:none;font-weight:600;padding:4px 6px;font-size:15px}.tabs button[aria-selected=true]{background:#ffe14d;color:#18225c}
+#panel{padding-top:16px}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:36px}.tabs [data-t=ver]{display:none}#hoja{display:block!important}
+ #lado{position:sticky;top:0;max-height:100vh;overflow-y:auto;padding:0 6px 24px 4px;align-self:start}}
+.sem{padding:12px 0;border-bottom:1px solid var(--lin)}.sem h3{display:flex;justify-content:space-between;margin-bottom:8px}.sem h3 span{font:500 14px Figtree;color:var(--sua)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:5px 12px;border:1.5px solid var(--lin);border-radius:10px;background:var(--bg);font-size:14.5px;text-align:left;line-height:1.25}
+.chip[aria-pressed=true]{background:light-dark(#cdf3c5,#1f4a33);border-color:light-dark(#5fae57,#4c9a6d)}
+.ramo{border-bottom:1px solid var(--lin);padding:6px 0}
+.fila{display:flex;align-items:center;gap:10px;min-height:44px}.fila>label{flex:1;display:flex;gap:12px;align-items:center;cursor:pointer;min-height:44px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--tinta);flex:none;margin:0}
+.fila b{font-weight:600;display:block;line-height:1.25}.fila small{font-size:13.5px;color:var(--sua)}
+.lnk{border:0;background:none;color:var(--tinta);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;font-size:14.5px;flex:none}
+.secs{padding:2px 0 10px 34px;display:grid;gap:2px}.secs label{display:flex;gap:10px;align-items:start;font-size:14.5px;padding:6px 0;line-height:1.35;cursor:pointer}.secs label.no{color:var(--sua)}
+.nota{font-size:14px;color:var(--rojo);padding:0 0 8px 34px;line-height:1.35}
+.paso{display:flex;align-items:center;gap:4px;flex:none}.paso button{width:44px;height:44px;border:1.5px solid var(--sua);border-radius:10px;background:var(--bg);font-size:20px;line-height:1}.paso output{width:28px;text-align:center;font-weight:700}
+.paso button:disabled{opacity:.35;cursor:default}
+details{border-bottom:1px solid var(--lin);padding:4px 0}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}summary::before{content:"+";font-size:20px;width:16px}details[open]>summary::before{content:"−"}
+.cred{position:sticky;top:61px;z-index:4;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--lin)}
+.barra{height:10px;border-radius:5px;background:var(--cam);overflow:hidden;margin-top:6px;position:relative}.barra i{display:block;height:100%;background:var(--tinta)}.pasa .barra i{background:var(--rojo)}.pasa b{color:var(--rojo)}
+fieldset{border:0;padding:0;margin:0 0 22px}legend{font:700 17px Gabarito,sans-serif;padding:0;margin-bottom:8px}
+.pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.pre button{min-height:48px;border:1.5px solid var(--sua);border-radius:10px;background:var(--cam);font-weight:600;font-size:15px;padding:6px 10px}
+.dias{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.dias button{min-height:44px;border:1.5px solid var(--lin);border-radius:10px;background:var(--cam);color:var(--sua);font-weight:600;padding:0;text-decoration:line-through}.dias button[aria-pressed=true]{background:light-dark(#cdf3c5,#1f4a33);color:var(--ink);text-decoration:none;border-color:light-dark(#5fae57,#4c9a6d)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dos label{font-size:14.5px;font-weight:600}
+.peso{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:4px 0}.seg{display:flex;border:1.5px solid var(--sua);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--bg);min-height:42px;padding:0 11px;font-size:14px;border-left:1px solid var(--lin)}.seg button:first-child{border:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--sobre);font-weight:600}
+.rad label{display:flex;gap:10px;padding:8px 0;align-items:start;cursor:pointer;line-height:1.35}.rad input{width:20px;height:20px;accent-color:var(--tinta);flex:none;margin:2px 0 0}
+</style>
+<main>
+<section id="lado">
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="ok">Aprobados</button><button role="tab" data-t="tomar">Por tomar</button><button role="tab" data-t="pref">Prefiero</button><button role="tab" data-t="ver">Horario</button>
+  </div>
+  <div id="panel"></div>
+</section>
+
+<style>
+#hoja{padding-top:12px}
+.cab{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav{display:flex;gap:6px;align-items:center}.nav .bt{padding:0;width:46px;font-size:20px}
+.datos{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0 0 12px}.datos div{display:flex;gap:7px;align-items:baseline}.datos b{font:700 24px Gabarito,sans-serif}
+.aviso{border:1.5px solid var(--rojo);border-radius:12px;padding:12px 16px;margin-bottom:14px;line-height:1.4}.aviso ul{margin:6px 0;padding-left:20px}.aviso .bt{margin:8px 8px 0 0}
+#grilla{display:grid;grid-template-columns:50px repeat(5,minmax(0,1fr));border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;background-color:var(--bg);background-image:linear-gradient(var(--lin) 1px,transparent 1px),linear-gradient(90deg,var(--lin) 1px,transparent 1px);background-size:14px 14px}
+#grilla>*{border:0;border-bottom:1px solid var(--lin);min-height:62px;padding:0;background:none}
+#grilla .dh{min-height:36px;display:grid;place-items:center;font-weight:700;background:var(--ink);color:var(--sobre)}
+#grilla .hh{font-size:13px;padding:6px 6px 0 0;text-align:right;color:var(--sua);line-height:1.2;border-right:2px solid light-dark(#f29aa8,#8c3a4d);background:var(--bg)}
+#grilla .lib{cursor:pointer;width:100%;color:transparent;font-size:13px}#grilla .lib:hover{color:var(--sua);background:var(--cam)}
+#grilla .bloq{background:repeating-linear-gradient(135deg,var(--cam) 0 7px,var(--lin) 7px 14px);color:var(--sua)}
+#grilla .oc{display:grid;gap:2px;padding:3px;border-bottom:1px solid var(--lin)}
+.bl{border-radius:7px;padding:5px 7px;font-size:13.5px;line-height:1.2;overflow:hidden;background:var(--c);color:var(--ink);font-weight:600;overflow-wrap:anywhere}.bl span{display:block;font-weight:500;font-size:13px;margin-top:2px}
+.bl.ay{background:var(--bg);border:2px dashed var(--c)}.bl.mal{outline:2.5px solid var(--rojo);outline-offset:-2px}.bl .cor{display:none}
+.c0{--c:light-dark(#ffe95c,#7a6500)}.c1{--c:light-dark(#ffb3d1,#8a2f58)}.c2{--c:light-dark(#b5f29a,#2f6b2a)}.c3{--c:light-dark(#ffc58a,#8a4a12)}.c4{--c:light-dark(#a9dcff,#1f5a86)}.c5{--c:light-dark(#d9c2ff,#573b94)}.c6{--c:light-dark(#9ff0dc,#176456)}.c7{--c:light-dark(#ffa99c,#8f3527)}.c8{--c:light-dark(#dfe08a,#5c5d1c)}.c9{--c:light-dark(#cdd3e6,#4a5278)}
+.ops{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 10px}.ops button{flex:none;width:104px;border:1.5px solid var(--lin);border-radius:12px;background:var(--bg);padding:8px;text-align:left;font-size:13px;line-height:1.25}.ops button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5px;margin-bottom:6px}.mini i{height:6px;background:var(--cam);border-radius:1px}.mini i.x{background:var(--c)}
+.lista{list-style:none;margin:12px 0 0;padding:0}.lista li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--lin);align-items:start}.lista li>i{width:14px;height:100%;min-height:36px;border-radius:4px;background:var(--c)}.lista b{font-weight:600}.lista p{font-size:14.5px;line-height:1.4}
+footer{background:var(--cam);padding:28px max(4vw,16px)}footer div{max-width:1400px;margin:auto;display:grid;gap:10px 40px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));font-size:14.5px;line-height:1.5}footer a{color:var(--tinta)}
+@media(max-width:700px){.tabs button{font-size:14px}#grilla{grid-template-columns:42px repeat(5,minmax(0,1fr))}#grilla>*{min-height:54px}#grilla .hh{padding-right:4px}.bl{padding:4px 3px;font-size:12px;overflow-wrap:normal}.bl .lar{display:none}.bl .cor{display:block}.bl span{font-size:12px}#grilla .oc{padding:2px 1px}}
+</style>
+<section id="hoja" aria-live="polite">
+  <div class="cab"><h2 id="tit">Horario</h2><div class="nav"><button class="bt" id="ant" aria-label="Opción anterior">‹</button><button class="bt" id="sig" aria-label="Opción siguiente">›</button></div></div>
+  <div id="aviso"></div>
+  <div class="datos" id="datos"></div>
+  <div id="grilla"></div>
+  <p class="sua" style="margin-top:8px">Borde punteado: ayudantía. Toca un bloque vacío si a esa hora no puedes.</p>
+  <div class="ops" id="ops"></div>
+  <div class="cab" style="margin-top:14px"><h2>Tus ramos en esta opción</h2><button class="bt pri" id="copiar">Copiar horario</button></div>
+  <ul class="lista" id="lista"></ul>
+</section>
+</main>
+<footer><div>
+  <p>Programación leída de DocenciaWeb el 28 de diciembre de 2026: 408 secciones. Las salas aún salen pendientes y los horarios pueden cambiar. Seis electivos de magíster no estaban ahí y vienen de la página de Secretaría.</p>
+  <p>La página no ve cupos ni prioridad de asignación, y no revisa los requisitos de los electivos de pregrado. Confirma todo en el <a href="https://portalinscripcion.fen.uchile.cl/">Portal de Inscripción</a> antes de postular.</p>
+  <p>Carga normal: 18 a 34 créditos, con al menos 6 de ramos nuevos. Fuente: <a href="https://secretariaestudios.fen.uchile.cl/procesos-academicos/proceso-toma-de-ramos">Secretaría de Estudios</a>. Equivalencias entre mallas: <a href="https://mallas2026.fen.uchile.cl/simulador/">Mallas 2026</a>.</p>
+</div></footer>
+
+<script src="datos.js"></script>
+<script src="motor.js"></script>
+<script src="puente.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'], DC = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
+const TIPO = { LIB: 'Libres', ESO: 'Electivos de Entorno Social', PROF: 'Electivos de Profundización', NEG: 'Electivo de Negocios para la Economía', MAG: 'Electivos de Magíster o Profesionales' };
+const UNO = { LIB: 'Libre', ESO: 'Entorno Social', PROF: 'Profundización', NEG: 'Negocios para la Economía', MAG: 'Magíster o Profesional' };
+const PESOS = { ventanas: 'Menos ventanas', dias: 'Ir menos días', tarde: 'Entrar tarde', temprano: 'Salir temprano', almuerzo: 'Almuerzo libre', parejo: 'Días parejos' };
+const LLAVE = 'horario-fen-2027-1';
+const prefBase = () => ({ dias: [1, 1, 1, 1, 1], desde: 0, hasta: 8, bloqueo: [], ayu: 'sin', pesos: { ventanas: 2, dias: 1, tarde: 0, temprano: 0, almuerzo: 1, parejo: 0 } });
+const ejemplo = () => ({ plan: 'old_la', ok: { old_la: PLANES.old_la.filter(r => r.s < 6).map(r => r.i) }, tomo: ['NEG310', 'FIN415', 'MKT355', 'CON360', 'NEG260'], el: { LIB: 1 }, elSel: {}, sec: {}, extra: [], pref: prefBase(), ej: true, tab: 'tomar' });
+let st = ejemplo(), res = { ops: [] }, cual = 0, abiertos = new Set(), reloj = 0, q = '';
+
+const plan = () => PLANES[st.plan], esp = () => st.plan.slice(4), ok = () => st.ok[st.plan] || (st.ok[st.plan] = []);
+const cod = c => 'EN' + c, hora = b => BLOQ[b][0].replace(/^0/, ''), horaF = b => BLOQ[b][1].replace(/^0/, '');
+const creditosOk = () => plan().filter(r => ok().includes(r.i)).reduce((a, r) => a + r.c, 0);
+// Ramos aprobados llevados al código nuevo, para comparar con requisitos de magíster
+const okNuevo = () => new Set(plan().filter(r => ok().includes(r.i)).flatMap(r => r.e ? [r.e, ...r.o] : r.o || []));
+const texto = hs => { const g = {}; hs.forEach(h => (g[h % 9] = g[h % 9] || []).push(DC[h / 9 | 0])); return Object.entries(g).map(([b, d]) => d.join(' y ') + ' ' + hora(b)).join(', '); };
+const horario = s => !s[2].length && !s[3].length ? 'Sin horario publicado' : texto(s[2]) + (s[3].length ? '. Ayudantía ' + texto(s[3]) : '');
+const nomReq = x => typeof x === 'number' ? x + ' créditos aprobados' : (plan().find(r => r.i === x) || {}).n || (RAMOS[x] ? RAMOS[x].n : NOMBRES[x] || cod(x));
+const faltan = r => r.q.filter(x => typeof x === 'number' ? creditosOk() < x : !ok().includes(x));
+const seDicta = r => (r.o || []).some(c => RAMOS[c]);
+const cupos = t => plan().filter(r => r.t === t && !ok().includes(r.i));
+const todas = c => RAMOS[c].s.map((_, i) => i);
+
+// Electivos que caben en cada tipo de cupo: [código, requisito que falta o '', grupo]
+function opcionesDe(t) {
+  if (t === 'LIB' || t === 'ESO') return Object.keys(RAMOS).filter(c => c.startsWith(t)).map(c => [c, '']);
+  const mios = new Set(plan().flatMap(r => r.o || [])), an = okNuevo(), cr = creditosOk();
+  const pre = ELECTIVOS.filter(c => !mios.has(c)).map(c => [c, '', 'Pregrado']);
+  if (t !== 'MAG') return pre;
+  const mag = Object.keys(MAGISTER).map(c => {
+    const r = MAGISTER[c][esp()]; if (!r) return [c, 'La lista de Secretaría no lo ofrece a tu carrera', 'Magíster'];
+    const f = r.filter(x => typeof x === 'number' ? cr < x : !an.has(x));
+    return [c, f.length ? 'Te falta: ' + f.map(nomReq).join(', ') : '', 'Magíster'];
+  });
+  return [...mag, ...pre];
+}
+const porDefecto = t => opcionesDe(t).filter(([c, f]) => !f && RAMOS[c].s.some(s => s[2].length) && !/Hombres|Mujeres/.test(RAMOS[c].n)).map(x => x[0]);
+const elegidos = t => (st.elSel[t] || porDefecto(t)).filter(c => RAMOS[c]);
+
+function pedidos() {
+  const its = [];
+  for (const id of st.tomo) {
+    const r = plan().find(x => x.i === id); if (!r || !seDicta(r)) continue;
+    its.push({ key: r.i, nombre: r.n, cr: r.c, grupo: null, ops: r.o.filter(c => RAMOS[c]).map(c => ({ code: c, secs: st.sec[c] || todas(c) })) });
+  }
+  for (const c of st.extra) its.push({ key: c, nombre: RAMOS[c].n, cr: RAMOS[c].cr, grupo: null, ops: [{ code: c, secs: st.sec[c] || todas(c) }] });
+  const usados = new Set(its.flatMap(i => i.ops.map(o => o.code)));
+  for (const t in TIPO) for (let k = 0; k < Math.min(st.el[t] || 0, cupos(t).length); k++)
+    its.push({ key: t + k, nombre: UNO[t], cr: t === 'LIB' || t === 'ESO' ? 2 : 6, grupo: t, ops: elegidos(t).filter(c => !usados.has(c)).map(c => ({ code: c, secs: st.sec[c] || todas(c) })) });
+  return its;
+}
+const total = () => pedidos().reduce((a, i) => a + i.cr, 0);
+
+function guardar() { try { localStorage.setItem(LLAVE, JSON.stringify(st)); } catch (e) {} }
+function cambio(recalcula = true) {
+  if (st.ej) { st.ej = false; } guardar(); pintarPanel();
+  if (recalcula) { clearTimeout(reloj); $('tit').textContent = 'Buscando…'; reloj = setTimeout(calcular, 60); }
+}
+function calcular() {
+  const its = pedidos();
+  res = its.length ? Motor.buscar(its, st.pref) : { ops: [] }; res.its = its; res.choque = null;
+  if (its.length && !res.ops.length) {
+    res.choque = Motor.pares(its, st.pref);
+    res.porAyu = st.pref.ayu === 'sin' && Motor.buscar(its, { ...st.pref, ayu: 'tope' }, { max: 1, tiempo: 200 }).ops.length > 0;
+    Object.assign(res, Motor.buscar(its, st.pref, { soltar: true }));
+  }
+  cual = 0; pintarHoja();
+}
+
+// ---------- Avance marcado en Mallas FEN (mismo navegador) ----------
+const PR = { ic_la: 'la', ic_le: 'le', ca: 'ca', iicg: 'ii' };
+function leerMallas(cual) { // cual: 'old_la'. Devuelve {a: aprobados, c: cursando}
+  try {
+    const k = cual.slice(0, 4) + Object.keys(PR).find(x => PR[x] === cual.slice(4)), s = JSON.parse(localStorage.getItem('mf:' + k)), r = { a: [], c: [] };
+    if (!s || !s.st) return null;
+    for (const id in s.st) { let m = PUENTE[k][id]; if (Array.isArray(m)) m = m[1] === (s.track || 'magister') ? m[0] : null; if (m && r[s.st[id]]) r[s.st[id]].push(m); }
+    return r.a.length || r.c.length ? r : null;
+  } catch (e) { return null; }
+}
+function traer(modo) { // 'ok': lo que está cursando se aprueba. 'tomar': es lo que quiere tomar en otoño
+  const m = leerMallas(st.plan); if (!m) return;
+  st.ok[st.plan] = modo === 'ok' ? [...m.a, ...m.c] : m.a; st.tomo = []; st.el = {};
+  if (modo === 'tomar') for (const i of m.c) { const r = plan().find(x => x.i === i); if (r.t) st.el[r.t] = (st.el[r.t] || 0) + 1; else if (seDicta(r)) st.tomo.push(i); }
+  st.duda = modo === 'a' && m.c.length > 0; st.tab = st.duda ? 'ok' : 'tomar';
+}
+function avisoMallas() {
+  const m = leerMallas(st.plan); if (!m) return '';
+  if (st.duda) return `<div class="aviso" style="border-color:var(--tinta)"><b>Traje tu avance de Mallas FEN.</b> Ahí tienes ${m.c.length === 1 ? '1 ramo' : m.c.length + ' ramos'} como cursando. ¿Qué son?<br><button class="bt" data-trae="ok">Los apruebo este semestre</button><button class="bt" data-trae="tomar">Los quiero tomar en otoño</button></div>`;
+  return `<button class="lnk" data-trae="a">Volver a traer mi avance de Mallas FEN</button>`;
+}
+
+// ---------- Panel ----------
+const chk = (at, on, dis) => `<input type="checkbox" ${at} ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}>`;
+function secciones(c) {
+  const a = st.sec[c] || todas(c);
+  return RAMOS[c].s.map((s, i) => `<label class="${a.includes(i) ? '' : 'no'}">${chk(`data-sec="${c}" data-i="${i}"`, a.includes(i))}<span><b>${s[0] ? 'Sección ' + s[0] : 'Sección única'}</b>, ${s[1] || 'profesor por confirmar'}${s[4] ? ', en inglés' : ''}<br>${horario(s)}</span></label>`).join('');
+}
+function filaRamo(r, falta) {
+  const cs = r.o.filter(c => RAMOS[c]), n = cs.reduce((a, c) => a + RAMOS[c].s.length, 0), on = st.tomo.includes(r.i), ab = abiertos.has(r.i);
+  return `<div class="ramo"><div class="fila"><label>${chk(`data-tomo="${r.i}"`, on)}<span><b>${r.n}</b><small>${r.c} créditos, ${cs.map(cod).join(' o ')}</small></span></label><button class="lnk" data-abre="${r.i}" aria-expanded="${ab}">${n === 1 ? '1 sección' : n + ' secciones'}</button></div>`
+    + (falta && falta.length ? `<p class="nota">Te falta: ${falta.map(nomReq).join(', ')}.${on ? ' Lo agregué igual, pero necesitas autorización.' : ''}</p>` : '')
+    + (r.x && (on || ab) ? `<p class="nota">${r.x}</p>` : '') + (ab ? `<div class="secs">${cs.map(secciones).join('')}</div>` : '') + '</div>';
+}
+function panelOk() {
+  const sems = [...new Set(plan().map(r => r.s))];
+  return `<p class="sua">Marca lo que tienes aprobado y lo que vas a aprobar este semestre. Con eso veo qué puedes tomar.</p>${avisoMallas()}
+  <div class="fila" style="margin:10px 0"><label for="hasta" style="flex:1">Marcar todo hasta el semestre</label><select id="hasta" style="width:90px"><option value="">Elige</option>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option>${n}</option>`).join('')}</select></div>
+  <p><b>${creditosOk()} de 300 créditos</b></p>` + sems.map(s => {
+    const rs = plan().filter(r => r.s === s);
+    return `<div class="sem"><h3>${s === 11 ? 'Vía práctica profesional' : 'Semestre ' + s}<span>${rs.filter(r => ok().includes(r.i)).length} de ${rs.length}</span></h3><div class="chips">${rs.map(r => `<button class="chip" data-ok="${r.i}" aria-pressed="${ok().includes(r.i)}">${r.n}</button>`).join('')}</div></div>`;
+  }).join('');
+}
+function panelTomar() {
+  const pend = plan().filter(r => !r.t && !ok().includes(r.i)), dic = pend.filter(seDicta), no = pend.filter(r => !seDicta(r));
+  const si = dic.filter(r => !faltan(r).length), blo = dic.filter(r => faltan(r).length), blOn = blo.filter(r => st.tomo.includes(r.i)), blOff = blo.filter(r => !st.tomo.includes(r.i)), t = total();
+  const els = Object.keys(TIPO).filter(x => plan().some(r => r.t === x)).map(x => {
+    const cu = cupos(x), max = cu.length, n = Math.min(st.el[x] || 0, max), ab = abiertos.has('e' + x), sel = elegidos(x), ops = opcionesDe(x);
+    const pide = cu.length && cu[0].q[0] > creditosOk() ? cu[0].q[0] : 0;
+    let g = '';
+    return `<div class="ramo"><div class="fila"><div style="flex:1"><b>${TIPO[x]}</b><small>${max ? 'Te quedan ' + max : 'Los tienes todos'}</small></div><div class="paso"><button data-el="${x}" data-d="-1" ${n ? '' : 'disabled'} aria-label="Quitar uno">−</button><output>${n}</output><button data-el="${x}" data-d="1" ${n < max ? '' : 'disabled'} aria-label="Agregar uno">+</button></div></div>`
+      + (n && pide ? `<p class="nota">Pide ${pide} créditos aprobados y llevas ${creditosOk()}.</p>` : '')
+      + (n ? `<div class="fila"><small style="flex:1">${st.elSel[x] ? 'Busco entre los ' + sel.length + ' que elegiste' : 'Me da lo mismo cuál: busco entre ' + sel.length}</small><button class="lnk" data-abre="e${x}" aria-expanded="${ab}">${ab ? 'Cerrar' : 'Elegir cuáles'}</button></div>` : '')
+      + (n && ab ? `<div class="secs"><div><button class="lnk" data-todos="${x}">Me da lo mismo</button> <button class="lnk" data-ninguno="${x}">Desmarcar todos</button></div>${ops.map(([c, f, gr]) => (gr && gr !== g ? (g = gr, `<h3 style="margin-top:10px">${gr}</h3>`) : '') + `<label class="${sel.includes(c) ? '' : 'no'}">${chk(`data-eo="${x}" data-c="${c}"`, sel.includes(c))}<span><b>${RAMOS[c].n}</b> ${cod(c)}<br>${RAMOS[c].s.map(horario).filter((v, i, a) => a.indexOf(v) === i).join('<br>')}${f ? `<br><span style="color:var(--rojo)">${f}</span>` : ''}</span></label>`).join('')}</div>` : '') + '</div>';
+  }).join('');
+  return `<div class="cred ${t > 34 ? 'pasa' : ''}"><b>${t} créditos</b> <span class="sua">${t > 34 ? 'El máximo normal es 34: necesitas una solicitud' : t && t < 18 ? 'El mínimo normal es 18' : 'de un máximo de 34'}</span><div class="barra"><i style="width:${Math.min(100, t / 34 * 100)}%"></i></div></div>
+  <h2 style="margin:18px 0 4px">Puedes tomar</h2>${si.map(r => filaRamo(r)).join('') || '<p class="sua">Con lo que marcaste no queda ningún ramo obligatorio disponible. Revisa la pestaña Aprobados.</p>'}
+  ${blOn.map(r => filaRamo(r, faltan(r))).join('')}
+  <h2 style="margin:24px 0 4px">Electivos y libres</h2>${els}
+  <h2 style="margin:24px 0 8px">Agregar otro ramo</h2><input type="search" id="busca" placeholder="Nombre, código o profesor" aria-label="Buscar ramo" value=""><div id="hallados"></div>
+  ${st.extra.map(c => `<div class="ramo"><div class="fila"><label>${chk(`data-extra="${c}"`, true)}<span><b>${RAMOS[c].n}</b><small>${RAMOS[c].cr} créditos, ${cod(c)}</small></span></label><button class="lnk" data-abre="x${c}">Secciones</button></div>${abiertos.has('x' + c) ? `<div class="secs">${secciones(c)}</div>` : ''}</div>`).join('')}
+  <details ${abiertos.has('blo') ? 'open' : ''} data-det="blo" style="margin-top:16px"><summary>Te faltan requisitos (${blOff.length})</summary>${blOff.map(r => filaRamo(r, faltan(r))).join('')}</details>
+  ${no.length ? `<details data-det="no" ${abiertos.has('no') ? 'open' : ''}><summary>No se dictan en otoño (${no.length})</summary><p class="sua" style="padding-bottom:10px">${no.map(r => r.n + (r.x ? '. ' + r.x : '')).join('<br>')}</p></details>` : ''}`;
+}
+const PRE = {
+  'Menos ventanas': p => { p.pesos.ventanas = 2; p.pesos.almuerzo = 0; }, 'Solo mañana': p => { p.desde = 0; p.hasta = 3; }, 'Solo tarde': p => { p.desde = 4; p.hasta = 8; },
+  'Lunes y miércoles': p => { p.dias = [1, 0, 1, 0, 0]; }, 'Martes y jueves': p => { p.dias = [0, 1, 0, 1, 0]; }, 'Viernes libre': p => { p.dias = [1, 1, 1, 1, 0]; },
+  'Ir menos días': p => { p.pesos.dias = 2; p.pesos.ventanas = 1; }, 'Dormir más': p => { p.pesos.tarde = 2; }, 'Borrar preferencias': p => Object.assign(p, prefBase())
+};
+function panelPref() {
+  const p = st.pref;
+  return `<fieldset><legend>Atajos</legend><div class="pre">${Object.keys(PRE).map(k => `<button data-pre="${k}">${k}</button>`).join('')}</div></fieldset>
+  <fieldset><legend>Días que puedes ir</legend><div class="dias">${DC.map((d, i) => `<button data-dia="${i}" aria-pressed="${!!p.dias[i]}">${d}</button>`).join('')}</div></fieldset>
+  <fieldset><legend>Entre qué horas</legend><div class="dos"><label>Desde<select id="desde">${BLOQ.map((b, i) => `<option value="${i}" ${i === p.desde ? 'selected' : ''}>${hora(i)}</option>`).join('')}</select></label><label>Hasta<select id="hastah">${BLOQ.map((b, i) => `<option value="${i}" ${i === p.hasta ? 'selected' : ''}>${horaF(i)}</option>`).join('')}</select></label></div>
+  ${p.bloqueo.length ? `<p class="sua" style="margin-top:8px">Marcaste ${p.bloqueo.length === 1 ? '1 bloque' : p.bloqueo.length + ' bloques'} en que no puedes. <button class="lnk" id="libera">Liberar</button></p>` : '<p class="sua" style="margin-top:8px">¿Trabajas a cierta hora? Toca ese bloque en el horario y lo dejo libre.</p>'}</fieldset>
+  <fieldset><legend>Qué te importa</legend>${Object.keys(PESOS).map(k => `<div class="peso"><span>${PESOS[k]}</span><div class="seg" role="group" aria-label="${PESOS[k]}">${['Da igual', 'Algo', 'Mucho'].map((t, i) => `<button data-peso="${k}" data-v="${i}" aria-pressed="${p.pesos[k] === i}">${t}</button>`).join('')}</div></div>`).join('')}</fieldset>
+  <fieldset class="rad"><legend>Ayudantías</legend>${[['sin', 'Las quiero todas, sin ningún tope'], ['tope', 'Acepto que una ayudantía tope con otra cosa, si no hay más remedio'], ['no', 'No voy a ayudantías: no las cuentes']].map(([v, t]) => `<label><input type="radio" name="ayu" id="ayu-${v}" value="${v}" ${p.ayu === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>`;
+}
+function pintarPanel() {
+  const ancho = matchMedia('(min-width:1000px)').matches, tab = ancho && st.tab === 'ver' ? 'tomar' : st.tab, lado = $('lado'), y = lado.scrollTop;
+  const foco = document.activeElement, sel = foco && foco.closest && foco.closest('#panel') ? [...foco.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${a.value}"]`).join('') || (foco.id ? '#' + foco.id : '') : '';
+  $('carrera').value = esp(); $('malla').value = st.plan.slice(0, 3); $('ej').hidden = !st.ej;
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
+  $('panel').innerHTML = tab === 'ok' ? panelOk() : tab === 'tomar' ? panelTomar() : tab === 'pref' ? panelPref() : '';
+  $('hoja').hidden = !ancho && tab !== 'ver';
+  if ($('busca')) { $('busca').value = q; hallar(); }
+  lado.scrollTop = y;
+  if (sel) { const f = $('panel').querySelector(sel); if (f) f.focus({ preventScroll: true }); }
+}
+const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function hallar() {
+  const t = plano(q.trim()); if (t.length < 2) { $('hallados').innerHTML = ''; return; }
+  const r = Object.keys(RAMOS).filter(c => !st.extra.includes(c) && plano(cod(c) + ' ' + RAMOS[c].n + ' ' + RAMOS[c].s.map(s => s[1]).join(' ')).includes(t)).slice(0, 12);
+  $('hallados').innerHTML = r.map(c => `<div class="ramo"><div class="fila"><label>${chk(`data-extra="${c}"`, false)}<span><b>${RAMOS[c].n}</b><small>${cod(c)}${RAMOS[c].g ? ', postgrado' : ''}. ${horario(RAMOS[c].s[0])}${RAMOS[c].s.length > 1 ? ' y ' + (RAMOS[c].s.length - 1) + ' secciones más' : ''}</small></span></label></div></div>`).join('') || '<p class="sua" style="padding:10px 0">No hay ramos con ese nombre en otoño.</p>';
+}
+
+// ---------- Horario ----------
+const nom = (r, i) => r.grupo ? RAMOS[r.code].n : r.nombre;
+const mins = m => m >= 60 ? (m / 60 | 0) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min';
+function pintarHoja() {
+  const o = res.ops[cual], p = st.pref, col = {}; (res.its || []).forEach((it, i) => col[it.key] = 'c' + i % 10);
+  $('tit').textContent = !res.its || !res.its.length ? 'Elige qué ramos quieres tomar' : o ? `Opción ${cual + 1} de ${res.ops.length}` : 'No encontré un horario';
+  $('ant').disabled = $('sig').disabled = res.ops.length < 2; $('copiar').hidden = !o;
+  let av = '';
+  if (res.choque) av += `<div class="aviso"><b>No se puede tomar todo junto.</b>${res.choque.length ? `<ul>${res.choque.map(x => `<li>${x[0]} y ${x[1]} topan en todas sus secciones.</li>`).join('')}</ul>` : ' De a dos calzan, pero no todos a la vez.'}${res.porAyu ? '<p>El tope es solo por ayudantías.</p><button class="bt pri" data-acc="tope">Aceptar topes de ayudantía</button>' : ''}${o ? `<p style="margin-top:8px">Mientras tanto, esta opción deja fuera: <b>${o.fuera.join(', ')}</b>.</p>` : ''}</div>`;
+  else if (o && o.malas) {
+    const ds = o.rompe.filter(x => x[0] === 'd').map(x => DIAS[x[1]].toLowerCase()), q2 = [ds.length && 'ir el ' + ds.join(' y el '), o.rompe.includes('h') && 'clases fuera de tus horas', o.rompe.includes('b') && 'un bloque que marcaste ocupado'].filter(Boolean);
+    av += `<div class="aviso"><b>${cual ? 'Esta opción' : 'Ningún horario cumple todo. El más cercano'} tiene ${q2.join(', ')}.</b> ${o.malas === 1 ? 'Es 1 bloque, marcado' : 'Son ' + o.malas + ' bloques, marcados'} en rojo.${p.ayu !== 'no' && o.ramos.some(r => r.ayu.some(Boolean)) ? '<br><button class="bt" data-acc="noayu">Probar sin contar ayudantías</button>' : ''}</div>`;
+  }
+  if (o && o.topes) av += `<div class="aviso">${o.topes === 1 ? 'Hay 1 bloque' : 'Hay ' + o.topes + ' bloques'} donde topa una ayudantía. Pregunta en Secretaría si el portal te deja inscribirlo así.</div>`;
+  if (res.sinOpcion && res.sinOpcion.length) av += `<div class="aviso">No dejaste ninguna sección o electivo marcado para: ${res.sinOpcion.join(', ')}.</div>`;
+  $('aviso').innerHTML = av;
+  $('datos').innerHTML = o ? [[o.dias, o.dias === 1 ? 'día en la U' : 'días en la U'], [o.ventanas, o.ventanas === 1 ? 'ventana' : 'ventanas'], ...(o.minutos ? [[mins(o.minutos), 'de espera a la semana']] : []), ...(o.entra >= 0 ? [[hora(o.entra), 'lo más temprano'], [horaF(o.sale), 'lo más tarde']] : [])].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('') : '';
+  let ult = 7; if (o && o.v.some(m => m >> 8 & 1)) ult = 8;
+  let h = '<div class="dh"></div>' + DIAS.map((d, i) => `<div class="dh"><span>${matchMedia('(max-width:700px)').matches ? DC[i] : d}</span></div>`).join('');
+  for (let b = 0; b <= ult; b++) {
+    h += `<div class="hh">${hora(b)}<br>${horaF(b)}</div>`;
+    for (let d = 0; d < 5; d++) {
+      const ps = o ? o.ramos.flatMap(r => [r.cat[d] >> b & 1 && [r, 0], r.ayu[d] >> b & 1 && !(r.cat[d] >> b & 1) && [r, 1]].filter(Boolean)) : [];
+      const fuera = !p.dias[d] || b < p.desde || b > p.hasta, bq = p.bloqueo.includes(d * 9 + b);
+      h += ps.length ? `<div class="oc">${ps.map(([r, a]) => `<div class="bl ${col[r.key]} ${a ? 'ay' : ''} ${fuera || bq ? 'mal' : ''}" title="${nom(r)}"><div class="lar">${nom(r)}</div><div class="cor">${r.code}</div><span>${a ? 'Ayud.' : r.secs.map(i => RAMOS[r.code].s[i][0]).filter(Boolean).slice(0, 3).join(' o ')}</span></div>`).join('')}</div>`
+        : `<button class="lib ${fuera || bq ? 'bloq' : ''}" data-bq="${d * 9 + b}" aria-pressed="${bq}" aria-label="${DIAS[d]} ${hora(b)}: ${bq ? 'no puedes, tocar para liberar' : 'libre, tocar si no puedes'}">${bq ? 'No puedo' : ''}</button>`;
+    }
+  }
+  $('grilla').innerHTML = h;
+  $('ops').innerHTML = res.ops.length > 1 ? res.ops.map((x, i) => { let m = ''; for (let b = 0; b <= 8; b++) for (let d = 0; d < 5; d++) { const r = x.ramos.find(r => (r.cat[d] | r.ayu[d]) >> b & 1); m += `<i class="${r ? 'x ' + col[r.key] : ''}"></i>`; } return `<button data-op="${i}" aria-pressed="${i === cual}"><span class="mini">${m}</span>${x.dias} días, ${x.ventanas} vent.</button>`; }).join('') : '';
+  $('lista').innerHTML = o ? o.ramos.map(r => {
+    const ss = r.secs.map(i => RAMOS[r.code].s[i]), fijo = st.sec[r.code] && st.sec[r.code].length < RAMOS[r.code].s.length, puede = !r.grupo && RAMOS[r.code].s.length > r.secs.length;
+    return `<li class="${col[r.key]}"><i></i><div><b>${nom(r)}</b><p class="sua">${cod(r.code)}${r.grupo ? ', ' + UNO[r.grupo] : ''}${RAMOS[r.code].src ? ', horario según Secretaría' : ''}</p>${ss.map(s => `<p>${s[0] ? 'Sección ' + s[0] + ', ' : ''}${s[1] || 'profesor por confirmar'}${s[4] ? ', en inglés' : ''}</p>`).join('')}<p class="sua">${horario(ss[0])}${ss.length > 1 ? '. Mismo horario en las ' + ss.length : ''}</p></div>${fijo ? `<button class="lnk" data-suelta="${r.code}">Soltar</button>` : puede ? `<button class="lnk" data-fija="${r.code}" data-ss="${r.secs}">Fijar</button>` : '<span></span>'}</li>`;
+  }).join('') : '';
+}
+
+// ---------- Eventos ----------
+const alterna = (a, x) => a.includes(x) ? a.filter(y => y !== x) : [...a, x];
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.t; guardar(); pintarPanel(); if (st.tab === 'ver') pintarHoja(); };
+const cambiaPlan = () => { st.plan = $('malla').value + '_' + $('carrera').value; Object.assign(st, { tomo: [], el: {}, elSel: {}, sec: {}, extra: [], duda: false, tab: ok().length ? 'tomar' : 'ok' }); if (!ok().length) traer('a'); cambio(); };
+$('carrera').onchange = $('malla').onchange = cambiaPlan;
+$('cero').onclick = () => { const p = st.plan; st = { ...ejemplo(), plan: p, ok: {}, tomo: [], el: {}, tab: 'ok' }; traer('a'); cambio(); };
+$('panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.trae) { traer(d.trae); cambio(); }
+  else if (d.ok) { st.ok[st.plan] = alterna(ok(), d.ok); st.tomo = st.tomo.filter(x => x !== d.ok); cambio(); }
+  else if (d.abre) { abiertos.has(d.abre) ? abiertos.delete(d.abre) : abiertos.add(d.abre); pintarPanel(); }
+  else if (d.el) { st.el[d.el] = Math.max(0, Math.min((st.el[d.el] || 0), cupos(d.el).length) + +d.d); cambio(); }
+  else if (d.todos) { delete st.elSel[d.todos]; cambio(); }
+  else if (d.ninguno) { st.elSel[d.ninguno] = []; cambio(); }
+  else if (d.pre) { PRE[d.pre](st.pref); cambio(); }
+  else if (d.dia) { st.pref.dias[d.dia] = st.pref.dias[d.dia] ? 0 : 1; cambio(); }
+  else if (d.peso) { st.pref.pesos[d.peso] = +d.v; cambio(); }
+  else if (b.id === 'libera') { st.pref.bloqueo = []; cambio(); }
+});
+$('panel').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.det; if (k) e.target.open ? abiertos.add(k) : abiertos.delete(k); }, true);
+$('panel').addEventListener('input', e => { if (e.target.id === 'busca') { q = e.target.value; hallar(); } });
+$('panel').addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.tomo) { st.tomo = alterna(st.tomo, d.tomo); cambio(); }
+  else if (d.extra) { st.extra = alterna(st.extra, d.extra); if (t.checked) q = ''; cambio(); }
+  else if (d.sec) { const a = alterna(st.sec[d.sec] || todas(d.sec), +d.i).sort((x, y) => x - y); if (a.length === RAMOS[d.sec].s.length) delete st.sec[d.sec]; else st.sec[d.sec] = a; cambio(); }
+  else if (d.eo) { st.elSel[d.eo] = alterna(elegidos(d.eo), d.c); cambio(); }
+  else if (t.id === 'hasta' && t.value !== '') { st.ok[st.plan] = plan().filter(r => r.s <= +t.value).map(r => r.i); st.tomo = st.tomo.filter(x => !ok().includes(x)); cambio(); }
+  else if (t.id === 'desde') { st.pref.desde = +t.value; if (st.pref.hasta < st.pref.desde) st.pref.hasta = 8; cambio(); }
+  else if (t.id === 'hastah') { st.pref.hasta = +t.value; if (st.pref.hasta < st.pref.desde) st.pref.desde = 0; cambio(); }
+  else if (t.name === 'ayu') { st.pref.ayu = t.value; cambio(); }
+});
+const ir = i => { if (!res.ops.length) return; cual = (i + res.ops.length) % res.ops.length; pintarHoja(); };
+$('ant').onclick = () => ir(cual - 1); $('sig').onclick = () => ir(cual + 1);
+$('hoja').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.bq) { st.pref.bloqueo = alterna(st.pref.bloqueo, +d.bq); cambio(); }
+  else if (d.op) ir(+d.op);
+  else if (d.fija) { st.sec[d.fija] = d.ss.split(',').map(Number); cambio(); }
+  else if (d.suelta) { delete st.sec[d.suelta]; cambio(); }
+  else if (d.acc === 'tope') { st.pref.ayu = 'tope'; cambio(); }
+  else if (d.acc === 'noayu') { st.pref.ayu = 'no'; cambio(); }
+});
+$('copiar').onclick = async () => {
+  const o = res.ops[cual], t = 'Horario otoño 2027\n' + o.ramos.map(r => `${nom(r)}: ${cod(r.code)}${RAMOS[r.code].s[r.secs[0]][0] ? '/' + r.secs.map(i => RAMOS[r.code].s[i][0]).join(' o ') : ''}. ${horario(RAMOS[r.code].s[r.secs[0]])}`).join('\n');
+  try { await navigator.clipboard.writeText(t); $('copiar').textContent = 'Copiado'; } catch (e) { $('copiar').textContent = 'No se pudo copiar'; }
+  setTimeout(() => $('copiar').textContent = 'Copiar horario', 1800);
+};
+matchMedia('(min-width:1000px)').addEventListener('change', () => { pintarPanel(); pintarHoja(); });
+
+function partir(prev) {
+  let g = prev && prev.st; if (!g) try { g = JSON.parse(localStorage.getItem(LLAVE)); } catch (e) {}
+  if (g && PLANES[g.plan] && g.pref) { const b = ejemplo(); st = { ...b, ...g, pref: { ...b.pref, ...g.pref, pesos: { ...b.pref.pesos, ...g.pref.pesos } } }; st.extra = st.extra.filter(c => RAMOS[c]); for (const c in st.sec) if (!RAMOS[c]) delete st.sec[c]; }
+  if (!g) try { // primera visita: parte con la carrera y el avance que ya tiene en Mallas FEN
+    const p = (localStorage.getItem('mf:plan') || '') + '_' + PR[localStorage.getItem('mf:prog')];
+    if (PLANES[p] && leerMallas(p)) { st = { ...ejemplo(), plan: p, ok: {}, tomo: [], el: {}, ej: false }; traer('a'); guardar(); }
+  } catch (e) {}
+  if (st.ej && !matchMedia('(min-width:1000px)').matches) st.tab = 'ver';
+  pintarPanel(); calcular();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ st }));
+if (hot && hot.ready) hot.ready(partir); else partir(hot && hot.data);
+}
+</script>
+</body>
+</html>
