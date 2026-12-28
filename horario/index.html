@@ -108,6 +108,7 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:700 17px Gabarito,sans-s
 .plan,main{max-width:calc(1400px + 2*max(4vw,16px))}
 .fe{margin:10px 0 4px}.eleg{padding:0 0 12px}.eleg b{font-size:17px;margin-left:4px}.hallae{max-height:420px;overflow-y:auto;border:1.5px solid var(--lin);border-radius:12px;margin-bottom:14px}.hallae label{display:flex;gap:12px;padding:10px 12px;border-bottom:1px solid var(--lin);cursor:pointer;line-height:1.35}.hallae label:last-child{border:0}.hallae label:hover{background:var(--cam)}.hallae label.si{background:light-dark(#e4f8df,#1b3a2b)}.hallae b{font-weight:650;display:block}.hallae small{display:block;font-size:13.5px;color:var(--sua)}.hallae small.ok{color:light-dark(#1c7d48,#6fd19a)}.hallae small.mal2{color:var(--rojo)}.hallae:empty{display:none}
 .fu{border:2px solid var(--rojo);background:light-dark(#ffe3e6,#4a1623);border-radius:10px;padding:9px 12px;margin:2px 0 10px;font-size:14.5px;line-height:1.4}.chip.fuera{background:light-dark(#ffe3e6,#4a1623)!important;border-color:var(--rojo)!important}.fan{border:2px solid var(--rojo);border-radius:6px;background:light-dark(#ffe3e6,#4a1623);font-size:13px;font-weight:650;line-height:1.2;padding:4px 7px}.fan .cor{display:none}
+.gru{margin-top:20px}.gru>h3{font-size:19px;padding-bottom:4px;border-bottom:2px solid var(--ink)}.gru>p{padding-top:6px}.niv{position:sticky;top:0;z-index:1;padding:9px 12px;font-size:16px;background:var(--ink);color:var(--sobre);display:flex;justify-content:space-between}.niv span{font:600 14px Figtree,sans-serif}.niv.POS{background:light-dark(#573b94,#d9c2ff);color:light-dark(#fff,#1d1238)}
 .pista{font-size:14.5px;margin-top:20px}
 .ops{display:flex;gap:10px;overflow-x:auto;padding:12px 3px 6px}.ops button{flex:none;width:112px;border:0;border-radius:12px;background:var(--bg);padding:9px;text-align:left;font-size:13px;line-height:1.25}.ops button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}.tp{color:var(--rojo);font-weight:700;display:block}
 .mini{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5px;margin-bottom:6px}.mini i{height:7px;background:var(--cam);border-radius:1.5px}.mini i.x{background:var(--c)}
@@ -150,8 +151,12 @@ footer{margin-top:20px;background:var(--cam);padding:28px max(4vw,16px)}footer d
 <script>
 {
 const $ = i => document.getElementById(i), DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'], DC = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
-const TIPO = { LIB: 'Libres', ESO: 'Electivos de Entorno Social', PROF: 'Electivos de Profundización', NEG: 'Electivo de Negocios para la Economía', MAG: 'Electivos de Magíster o Profesionales' };
-const UNO = { LIB: 'Libre', ESO: 'Entorno Social', PROF: 'Profundización', NEG: 'Negocios para la Economía', MAG: 'Magíster o Profesional' };
+// PRO y MAG comparten los cupos del ciclo profesional: uno se llena con ramos de pregrado y el otro con ramos de magíster
+const TIPO = { LIB: 'Libres', ESO: 'Electivos de Entorno Social', PROF: 'Electivos de Profundización', NEG: 'Electivo de Negocios para la Economía', PRO: 'Electivos profesionales', MAG: 'Electivos de magíster' };
+const UNO = { LIB: 'Libre', ESO: 'Entorno Social', PROF: 'Profundización', NEG: 'Negocios para la Economía', PRO: 'Profesional', MAG: 'Magíster' };
+const NIVEL = { LIB: 'Libres', ESO: 'Entorno social', PRE: 'Pregrado', POS: 'Postgrado' }, nivel = c => /^(LIB|ESO)/.test(c) ? c.slice(0, 3) : RAMOS[c].g ? 'POS' : 'PRE';
+const PROG = { 'Economía': 'ECO621 STA620 ECO630 ECO863 STA662 ECO610 STA666', 'Análisis Económico': 'STA633 ECO641 ECO816 ECO821 ECO742', 'Finanzas': 'FIN818 FIN600 FIN711 DER605 STA607 FIN844 FIN825 FIN636 FIN637 FIN783 FIN620', 'Control de Gestión': 'CGE660 CGE601 CGE607 CGE620 CGE606', 'Marketing': 'MKT630 MKT640 MKT610 MKT671 MKT732', 'Gestión de Personas': 'MAN733 MAN652 MAN666 MAN650 MAN667', 'Sistemas de Información': 'GIN615 STA653 GIN617 GIN618 GIN616' };
+const progDe = c => Object.keys(PROG).find(p => PROG[p].split(' ').includes(c)) || '';
 const PESOS = { ventanas: 'Menos ventanas', dias: 'Ir menos días', tarde: 'Entrar tarde', temprano: 'Salir temprano', almuerzo: 'Almuerzo libre', parejo: 'Días parejos' };
 const LLAVE = 'horario-fen-2027-1';
 const EN_SITIO = /pages\.dev$|^localhost$/.test(location.hostname);
@@ -169,21 +174,22 @@ const horario = s => !s[2].length && !s[3].length ? 'Sin horario publicado' : te
 const nomReq = x => typeof x === 'number' ? x + ' créditos aprobados' : (plan().find(r => r.i === x) || {}).n || (RAMOS[x] ? RAMOS[x].n : NOMBRES[x] || cod(x));
 const faltan = r => r.q.filter(x => typeof x === 'number' ? creditosOk() < x : !ok().includes(x));
 const seDicta = r => (r.o || []).some(c => RAMOS[c]);
-const cupos = t => plan().filter(r => r.t === t && !ok().includes(r.i));
+const slot = t => t === 'PRO' ? 'MAG' : t, hay = t => plan().some(r => r.t === slot(t)), libres = t => plan().filter(r => r.t === slot(t) && !ok().includes(r.i));
+// cuántos cupos ocupa hoy cada tipo, y cuáles le quedan disponibles
+const usa = t => t === 'PRO' ? Math.min(st.el.PRO || 0, libres(t).length - usa('MAG')) : Math.min(st.el[t] || 0, libres(t).length);
+const cupos = t => libres(t).slice(t === 'PRO' ? usa('MAG') : t === 'MAG' ? usa('PRO') : 0);
 const todas = c => RAMOS[c].s.map((_, i) => i);
 
 // Electivos que caben en cada tipo de cupo: [código, requisito que falta o '', grupo]
 function opcionesDe(t) {
   if (t === 'LIB' || t === 'ESO') return Object.keys(RAMOS).filter(c => c.startsWith(t)).map(c => [c, '']);
   const mios = new Set(plan().flatMap(r => r.o || [])), an = okNuevo(), cr = creditosOk();
-  const pre = ELECTIVOS.filter(c => !mios.has(c)).map(c => [c, '', 'Pregrado']);
-  if (t !== 'MAG') return pre;
-  const mag = Object.keys(MAGISTER).map(c => {
-    const r = MAGISTER[c][esp()]; if (!r) return [c, 'La lista de Secretaría no lo ofrece a tu carrera', 'Magíster'];
+  if (t !== 'MAG') return ELECTIVOS.filter(c => !mios.has(c)).map(c => [c, '']);
+  return Object.keys(MAGISTER).map(c => {
+    const r = MAGISTER[c][esp()]; if (!r) return [c, 'La lista de Secretaría no lo ofrece a tu carrera'];
     const f = r.filter(x => typeof x === 'number' ? cr < x : !an.has(x));
-    return [c, f.length ? 'Te falta: ' + f.map(nomReq).join(', ') : '', 'Magíster'];
+    return [c, f.length ? 'Te falta: ' + f.map(nomReq).join(', ') : ''];
   });
-  return [...mag, ...pre];
 }
 const porDefecto = t => opcionesDe(t).filter(([c, f]) => !f && RAMOS[c].s.some(s => s[2].length) && !/Hombres|Mujeres/.test(RAMOS[c].n)).map(x => x[0]);
 const elegidos = t => (st.elSel[t] || porDefecto(t)).filter(c => RAMOS[c]);
@@ -197,7 +203,7 @@ function pedidos() {
   for (const c of st.extra) its.push({ key: c, nombre: RAMOS[c].n, cr: RAMOS[c].cr, grupo: null, ops: [{ code: c, secs: st.sec[c] || todas(c) }] });
   const usados = new Set(its.flatMap(i => i.ops.map(o => o.code)));
   for (const t in TIPO) {
-    const n = Math.min(st.el[t] || 0, cupos(t).length), sel = elegidos(t), libre = st.elSel[t] ? porDefecto(t).filter(c => !sel.includes(c)) : [];
+    const n = usa(t), sel = elegidos(t), libre = st.elSel[t] ? porDefecto(t).filter(c => !sel.includes(c)) : [];
     if (st.elSel[t] && n >= sel.length) sel.forEach((c, k) => usados.has(c) || its.push({ key: 'e' + c, nombre: RAMOS[c].n, cr: t === 'LIB' || t === 'ESO' ? 2 : 6, grupo: t, sim: 'e' + k, ops: [{ code: c, secs: st.sec[c] || todas(c) }] }));
     for (let k = st.elSel[t] && n >= sel.length ? sel.length : 0; k < n; k++) { const suelto = st.elSel[t] && k >= sel.length; // pidió más cupos que ramos elegidos: el resto, cualquiera
       its.push({ key: t + k, nombre: UNO[t], cr: t === 'LIB' || t === 'ESO' ? 2 : 6, grupo: t, sim: suelto ? 1 : 0, ops: (suelto ? libre : sel).filter(c => !usados.has(c)).map(c => ({ code: c, secs: st.sec[c] || todas(c) })) }); }
@@ -300,22 +306,24 @@ function panelOk() {
 function panelTomar() {
   const pend = plan().filter(r => !r.t && !ok().includes(r.i)), dic = pend.filter(seDicta), no = pend.filter(r => !seDicta(r));
   const si = dic.filter(r => !faltan(r).length), blo = dic.filter(r => faltan(r).length), blOn = blo.filter(r => st.tomo.includes(r.i)), blOff = blo.filter(r => !st.tomo.includes(r.i)), t = total();
-  const els = Object.keys(TIPO).filter(x => plan().some(r => r.t === x)).map(x => {
-    const cu = cupos(x), max = cu.length, n = Math.min(st.el[x] || 0, max), ab = abiertos.has('e' + x), sel = elegidos(x), ops = opcionesDe(x);
+  const filaEl = x => {
+    const cu = cupos(x), max = cu.length, n = usa(x), ab = abiertos.has('e' + x), sel = elegidos(x), ops = opcionesDe(x);
     const pide = cu.length && cu[0].q[0] > creditosOk() ? cu[0].q[0] : 0;
-    let g = '';
-    return `<div class="ramo"><div class="fila"><div style="flex:1"><b>${TIPO[x]}</b><small>${max ? 'Te quedan ' + max : 'Los tienes todos'}</small></div><div class="paso"><button data-el="${x}" data-d="-1" ${n ? '' : 'disabled'} aria-label="Quitar uno">−</button><output>${n}</output><button data-el="${x}" data-d="1" ${n < max ? '' : 'disabled'} aria-label="Agregar uno">+</button></div></div>`
+    let g = ''; const eti = c => progDe(c) ? 'Magíster en ' + progDe(c) : '';
+    return `<div class="ramo"><div class="fila"><div style="flex:1"><b>${TIPO[x]}</b><small>${max ? 'Te quedan ' + max : libres(x).length ? 'Ya usaste estos cupos' : 'Los tienes todos'}</small></div><div class="paso"><button data-el="${x}" data-d="-1" ${n ? '' : 'disabled'} aria-label="Quitar uno">−</button><output>${n}</output><button data-el="${x}" data-d="1" ${n < max ? '' : 'disabled'} aria-label="Agregar uno">+</button></div></div>`
       + (n && pide ? `<p class="nota">Pide ${pide} créditos aprobados y llevas ${creditosOk()}.</p>` : '')
       + (n || st.elSel[x] ? `<div class="fila"><small style="flex:1">${st.elSel[x] ? (n >= sel.length ? 'Tomo ' + (sel.length === 1 ? 'este' : 'estos ' + sel.length) + (n > sel.length ? ' y ' + (n - sel.length) + ' cualquiera' : '') : 'Tomo ' + n + ' de estos ' + sel.length + ', el que mejor calce') : 'Me da lo mismo cuál: busco entre ' + sel.length}</small><button class="lnk" data-abre="e${x}" aria-expanded="${ab}">${ab ? 'Cerrar' : 'Ver lista'}</button></div>` : '')
       + (st.elSel[x] ? `<div class="chips eleg">${sel.map(c => `<button class="chip" aria-pressed="true" data-saca="${c}" data-t="${x}" aria-label="Quitar ${RAMOS[c].n}">${RAMOS[c].n} <b aria-hidden="true">×</b></button>`).join('')}</div>` : '')
-      + ((n || st.elSel[x]) && ab ? `<div class="secs">${st.elSel[x] ? `<div><button class="lnk" data-todos="${x}">Volver a "me da lo mismo"</button></div>` : ''}${ops.map(([c, f, gr]) => { const on = !!st.elSel[x] && sel.includes(c); return (gr && gr !== g ? (g = gr, `<h3 style="margin-top:10px">${gr}</h3>`) : '') + `<label>${chk(`data-eo="${x}" data-c="${c}"`, on)}<span><b>${RAMOS[c].n}</b> ${cod(c)}<br>${RAMOS[c].s.map(horario).filter((v, i, a) => a.indexOf(v) === i).join('<br>')}${f ? `<br><span style="color:var(--rojo)">${f}</span>` : ''}</span></label>`; }).join('')}</div>` : '') + '</div>';
-  }).join('');
+      + ((n || st.elSel[x]) && ab ? `<div class="secs">${st.elSel[x] ? `<div><button class="lnk" data-todos="${x}">Volver a "me da lo mismo"</button></div>` : ''}${ops.map(([c, f]) => { const gr = eti(c), on = !!st.elSel[x] && sel.includes(c); return (gr && gr !== g ? (g = gr, `<h3 style="margin-top:10px">${gr}</h3>`) : '') + `<label>${chk(`data-eo="${x}" data-c="${c}"`, on)}<span><b>${RAMOS[c].n}</b> ${cod(c)}<br>${RAMOS[c].s.map(horario).filter((v, i, a) => a.indexOf(v) === i).join('<br>')}${f ? `<br><span style="color:var(--rojo)">${f}</span>` : ''}</span></label>`; }).join('')}</div>` : '') + '</div>';
+  };
+  const grupo = (tit, sub, ts) => { const v = ts.filter(hay); return v.length ? `<div class="gru"><h3>${tit}</h3>${sub ? `<p class="sua">${sub}</p>` : ''}${v.map(filaEl).join('')}</div>` : ''; };
+  const ic = esp()[0] === 'l', els = grupo('Libres y entorno social', '', ['LIB', 'ESO']) + grupo('Electivos de pregrado', ic ? 'Si vas por la vía magíster, los profesionales son máximo 3.' : '', ['PROF', 'NEG', 'PRO']) + grupo('Electivos de postgrado', 'Usan los mismos cupos que los profesionales.', ['MAG']);
   return `<div class="cred ${t > 34 ? 'pasa' : ''}"><b>${t} créditos</b> <span class="sua">${t > 34 ? 'El máximo normal es 34: necesitas una solicitud' : t && t < 18 ? 'El mínimo normal es 18' : 'de un máximo de 34'}</span><div class="barra"><i style="width:${Math.min(100, t / 34 * 100)}%"></i></div></div>
   <h2 style="margin:18px 0 4px">Puedes tomar</h2>${si.map(r => filaRamo(r)).join('') || '<p class="sua">Con lo que marcaste no queda ningún ramo obligatorio disponible. Revisa la pestaña Aprobados.</p>'}
   ${blOn.map(r => filaRamo(r, faltan(r))).join('')}
   <h2 style="margin:24px 0 8px">Electivos y libres</h2>
   <input type="search" id="buscae" placeholder="Yoga, marketing, lunes 13:25, en inglés…" aria-label="Buscar electivos y libres" autocomplete="off">
-  <div class="chips fe">${Object.keys(TIPO).filter(x => plan().some(r => r.t === x)).map(x => `<button class="chip" data-fe="${x}" aria-pressed="${fe === x}">${UNO[x].replace(' o Profesional', '')}</button>`).join('')}<button class="chip" data-calza="1" aria-pressed="${calza}">Solo los que calzan</button></div>
+  <div class="chips fe">${Object.keys(NIVEL).map(x => `<button class="chip" data-fe="${x}" aria-pressed="${fe === x}">${NIVEL[x]}</button>`).join('')}<button class="chip" data-calza="1" aria-pressed="${calza}">Solo los que calzan</button></div>
   <div id="hallae" aria-live="polite"></div>${els}
   <h2 style="margin:24px 0 8px">Agregar otro ramo</h2><input type="search" id="busca" placeholder="Nombre, código o profesor" aria-label="Buscar ramo" value=""><div id="hallados"></div>
   ${st.extra.map(c => `<div class="ramo"><div class="fila"><label>${chk(`data-extra="${c}"`, true)}<span><b>${RAMOS[c].n}</b><small>${RAMOS[c].cr} créditos, ${cod(c)}</small></span></label><button class="lnk" data-abre="x${c}">Secciones</button></div>${abiertos.has('x' + c) ? `<div class="secs">${secciones(c)}</div>` : ''}</div>`).join('')}
@@ -357,7 +365,7 @@ function elige(t, c) {
 }
 // Todos los electivos en una sola lista: cada ramo va al primer tipo donde le queda cupo
 function electivos() {
-  const m = new Map(); for (const t in TIPO) if (plan().some(r => r.t === t)) for (const [c, f] of opcionesDe(t)) { const y = m.get(c); if (!y || (!y.cupo && cupos(t).length)) m.set(c, { c, t, f, cupo: cupos(t).length }); }
+  const m = new Map(); for (const t in TIPO) if (hay(t)) for (const [c, f] of opcionesDe(t)) { const y = m.get(c), ya = z => (st.elSel[z] || []).includes(c); if (!y || ya(t) || (!ya(y.t) && !y.cupo && cupos(t).length)) m.set(c, { c, t, f, cupo: cupos(t).length }); }
   return [...m.values()];
 }
 function hallarE() {
@@ -365,14 +373,16 @@ function hallarE() {
   if (!ps.length && !fe && !calza) { caja.innerHTML = ''; return; }
   const o = actual(), otros = o ? o.ramos.filter(r => !r.grupo).map(r => Motor.seccion(r.code, r.secs[0], st.pref.ayu)) : [];
   const cabe = c => RAMOS[c].s.some((s, i) => { const x = Motor.seccion(c, i, st.pref.ayu); return s[2].length && otros.every(y => !Motor.choca(x.dura, y.dura)); });
-  const de = x => plano([cod(x.c), RAMOS[x.c].n, TIPO[x.t], x.f && 'requisito', ...RAMOS[x.c].s.flatMap(s => [s[1], s[4] ? 'en ingles' : '', ...s[2].map(h => DIAS[h / 9 | 0] + ' ' + BLOQ[h % 9][0] + ' ' + hora(h % 9))])].join(' '));
+  const de = x => plano([cod(x.c), RAMOS[x.c].n, UNO[x.t], NIVEL[nivel(x.c)], progDe(x.c), x.f && 'requisito', ...RAMOS[x.c].s.flatMap(s => [s[1], s[4] ? 'en ingles' : '', ...s[2].map(h => DIAS[h / 9 | 0] + ' ' + BLOQ[h % 9][0] + ' ' + hora(h % 9))])].join(' '));
   const marcado = x => st.extra.includes(x.c) || (st.elSel[x.t] || []).includes(x.c);
-  let l = electivos().filter(x => (!fe || opcionesDe(fe).some(y => y[0] === x.c)) && (t => ps.every(p => t.includes(p)))(ps.length ? de(x) : '')).map(x => ({ ...x, ...(fe ? { t: fe } : {}), ca: cabe(x.c) }));
+  let l = electivos().filter(x => (!fe || nivel(x.c) === fe) && (t => ps.every(p => t.includes(p)))(ps.length ? de(x) : '')).map(x => ({ ...x, ca: cabe(x.c) }));
   if (calza) l = l.filter(x => x.ca);
   const ini = x => ps.length && plano(RAMOS[x.c].n).split(' ').some(w => w.startsWith(ps[0])) ? 0 : 1;
-  l.sort((a, b) => ini(a) - ini(b) || !!a.f - !!b.f || b.ca - a.ca || (RAMOS[a.c].n < RAMOS[b.c].n ? -1 : 1));
-  caja.innerHTML = `<p class="sua" style="padding:4px 0">${l.length === 1 ? '1 ramo' : l.length + ' ramos'}${l.length && ps.length ? '. Con Enter marcas el primero' : ''}</p><div class="hallae">` + l.slice(0, 40).map(x => { const r = RAMOS[x.c], hs = r.s.map(horario).filter((v, i, a) => a.indexOf(v) === i);
-    return `<label class="${marcado(x) ? 'si' : ''}">${chk(`data-eo="${x.t}" data-c="${x.c}"`, marcado(x))}<span><b>${r.n}</b><small>${cod(x.c)}, ${UNO[x.t].toLowerCase()}, ${r.cr} créditos</small><small>${hs.slice(0, 3).join('<br>')}${hs.length > 3 ? '<br>y ' + (hs.length - 3) + ' horarios más' : ''}</small>${x.f ? `<small class="mal2">${x.f}</small>` : otros.length && r.s.some(s => s[2].length) ? `<small class="${x.ca ? 'ok' : 'mal2'}">${x.ca ? 'Calza con tus ramos' : 'Topa con el horario que estás viendo'}</small>` : ''}</span></label>`; }).join('') + '</div>' + (l.length > 40 ? '<p class="sua">Hay más. Escribe algo para acotar.</p>' : '');
+  // un bloque por nivel; va primero el que tenga la mejor coincidencia
+  const niv = Object.keys(NIVEL), top = Object.fromEntries(niv.map(k => [k, Math.min(2, ...l.filter(x => nivel(x.c) === k).map(ini))]));
+  l.sort((a, b) => top[nivel(a.c)] - top[nivel(b.c)] || niv.indexOf(nivel(a.c)) - niv.indexOf(nivel(b.c)) || ini(a) - ini(b) || !!a.f - !!b.f || b.ca - a.ca || (RAMOS[a.c].n < RAMOS[b.c].n ? -1 : 1));
+  caja.innerHTML = `<p class="sua" style="padding:4px 0">${l.length === 1 ? '1 ramo' : l.length + ' ramos'}${l.length && ps.length ? '. Con Enter marcas el primero' : ''}</p><div class="hallae">` + l.slice(0, 80).map((x, i) => { const k = nivel(x.c), tit = !i || nivel(l[i - 1].c) !== k ? `<h3 class="niv ${k}">${k === 'PRE' || k === 'POS' ? 'Electivos de ' + NIVEL[k].toLowerCase() : NIVEL[k]} <span>${l.filter(y => nivel(y.c) === k).length}</span></h3>` : '', r = RAMOS[x.c], hs = r.s.map(horario).filter((v, i, a) => a.indexOf(v) === i);
+    return tit + `<label class="${marcado(x) ? 'si' : ''}">${chk(`data-eo="${x.t}" data-c="${x.c}"`, marcado(x))}<span><b>${r.n}</b><small>${cod(x.c)}, ${r.cr} créditos${progDe(x.c) ? ', Magíster en ' + progDe(x.c) : ''}${k === 'PRE' && x.cupo ? '. Ocupa un cupo ' + (x.t === 'PRO' ? 'profesional' : 'de ' + UNO[x.t]) : ''}</small><small>${hs.slice(0, 3).join('<br>')}${hs.length > 3 ? '<br>y ' + (hs.length - 3) + ' horarios más' : ''}</small>${x.f ? `<small class="mal2">${x.f}</small>` : otros.length && r.s.some(s => s[2].length) ? `<small class="${x.ca ? 'ok' : 'mal2'}">${x.ca ? 'Calza con tus ramos' : 'Topa con el horario que estás viendo'}</small>` : ''}</span></label>`; }).join('') + '</div>' + (l.length > 80 ? '<p class="sua">Hay más. Escribe algo para acotar.</p>' : '');
 }
 const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function hallar() {
@@ -477,8 +487,8 @@ function zPlanB(o) {
 function zCabe(o) {
   const usados = new Set(o.ramos.map(r => r.code)), an = okNuevo(), modo = st.pref.ayu, ocu = o.ramos.map(r => Motor.seccion(r.code, r.secs[0], modo)), cr = creds(o), p = st.pref;
   const pide = new Set(plan().filter(r => !r.t && !ok().includes(r.i) && !faltan(r).length && seDicta(r)).flatMap(r => r.o)), l = [];
-  const lista = { obl: [...pide], LIB: porDefecto('LIB'), ESO: porDefecto('ESO'), ele: opcionesDe('PROF').map(x => x[0]), MAG: opcionesDe('MAG').filter(x => x[2] === 'Magíster' && !x[1]).map(x => x[0]) };
-  const nomF = { todo: 'Todo', obl: 'De mi malla', LIB: 'Libres', ESO: 'Entorno social', ele: 'Electivos', MAG: 'Magíster' }, vistos = new Set();
+  const lista = { obl: [...pide], LIB: porDefecto('LIB'), ESO: porDefecto('ESO'), ele: opcionesDe('PROF').map(x => x[0]), MAG: opcionesDe('MAG').filter(x => !x[1]).map(x => x[0]) };
+  const nomF = { todo: 'Todo', obl: 'De mi malla', LIB: 'Libres', ESO: 'Entorno social', ele: 'Electivos de pregrado', MAG: 'Electivos de postgrado' }, vistos = new Set();
   for (const t in lista) for (const c of lista[t]) {
     if (usados.has(c) || an.has(c) || vistos.has(c) || (filtro !== 'todo' && filtro !== t) || !RAMOS[c]) continue;
     const q = todas(c).map(i => ({ i, s: Motor.seccion(c, i, modo) })).filter(({ s }) => s.cat.some(Boolean) && ocu.every(y => !Motor.choca(s.dura, y.dura)) && s.v.every((m, d) => !m || (p.dias[d] && !(m & ((1 << p.desde) - 1)) && !(m >> p.hasta + 1) && ![...Array(9).keys()].some(b => m >> b & 1 && p.bloqueo.includes(d * 9 + b)))));
@@ -489,7 +499,7 @@ function zCabe(o) {
   l.sort((a, b) => a.m.dias * 3 + a.m.vent - b.m.dias * 3 - b.m.vent);
   return `<p>Ramos que entran sin topar con este horario ni con tus preferencias. Llevas ${cr} créditos${cr < 34 ? ` y te quedan ${34 - cr} para el máximo de 34` : ', así que ya estás en el máximo normal'}.</p>
   <div class="chips" style="margin:12px 0">${Object.keys(nomF).map(k => `<button class="chip" data-filtro="${k}" aria-pressed="${k === filtro}">${nomF[k]}</button>`).join('')}</div>
-  <ul class="lista">${l.slice(0, 30).map(({ c, t, q, m }) => { const s = RAMOS[c].s[m.i]; return `<li class="c9"><i></i><div><b>${nombreDe(c)}</b><p class="sua">${cod(c)}, ${RAMOS[c].cr} créditos, ${nomF[t].toLowerCase()}</p><p>${s[0] ? 'Sección ' + s[0] + ', ' : ''}${s[1] || 'profesor por confirmar'}</p><p>${horario(s)}</p><p class="${m.dias || m.vent > 0 ? 'sua' : 'ok'}">${[m.dias ? 'Suma ' + (m.dias === 1 ? 'un día' : m.dias + ' días') : 'No suma días', m.vent > 0 ? 'agrega ' + (m.vent === 1 ? '1 ventana' : m.vent + ' ventanas') : m.vent < 0 ? 'te quita ' + (m.vent === -1 ? '1 ventana' : -m.vent + ' ventanas') : 'no agrega ventanas'].join(' y ')}${q.length > 1 ? `. Calzan ${q.length} secciones` : ''}</p></div>${ver ? '<span></span>' : `<button class="lnk" data-suma="${c}" data-ss="${q.map(x => x.i)}">Agregar</button>`}</li>`; }).join('') || '<li><span></span><p>No cabe ninguno de este tipo.</p></li>'}</ul>`;
+  <ul class="lista">${l.slice(0, 30).map(({ c, t, q, m }) => { const s = RAMOS[c].s[m.i]; return `<li class="c9"><i></i><div><b>${nombreDe(c)}</b><p class="sua">${cod(c)}, ${RAMOS[c].cr} créditos, ${progDe(c) ? 'Magíster en ' + progDe(c) : nomF[t].replace('Electivos de', 'electivo de').toLowerCase()}</p><p>${s[0] ? 'Sección ' + s[0] + ', ' : ''}${s[1] || 'profesor por confirmar'}</p><p>${horario(s)}</p><p class="${m.dias || m.vent > 0 ? 'sua' : 'ok'}">${[m.dias ? 'Suma ' + (m.dias === 1 ? 'un día' : m.dias + ' días') : 'No suma días', m.vent > 0 ? 'agrega ' + (m.vent === 1 ? '1 ventana' : m.vent + ' ventanas') : m.vent < 0 ? 'te quita ' + (m.vent === -1 ? '1 ventana' : -m.vent + ' ventanas') : 'no agrega ventanas'].join(' y ')}${q.length > 1 ? `. Calzan ${q.length} secciones` : ''}</p></div>${ver ? '<span></span>' : `<button class="lnk" data-suma="${c}" data-ss="${q.map(x => x.i)}">Agregar</button>`}</li>`; }).join('') || '<li><span></span><p>No cabe ninguno de este tipo.</p></li>'}</ul>`;
 }
 
 function zFav() {
@@ -616,6 +626,7 @@ function partir(prev) {
     if (PLANES[p] && leerMallas(p)) { st = { ...ejemplo(), plan: p, ok: {}, tomo: [], el: {}, ej: false }; traer('a'); guardar(); }
   } catch (e) {}
   if (st.ej && !matchMedia('(min-width:1000px)').matches) st.tab = 'ver';
+  if (st.elSel.MAG) { const pr = st.elSel.MAG.filter(c => !MAGISTER[c]), po = st.elSel.MAG.filter(c => MAGISTER[c]); if (pr.length) { const n = st.el.MAG || 0; st.elSel.PRO = [...new Set([...(st.elSel.PRO || []), ...pr])]; if (po.length) st.elSel.MAG = po; else delete st.elSel.MAG; st.el.MAG = Math.min(n, po.length); st.el.PRO = Math.min(pr.length, Math.max(n - st.el.MAG, n ? 1 : 0)); } }
   st.fav = (st.fav || []).filter(f => f.items.every(([c, i]) => RAMOS[c] && RAMOS[c].s[i])); if (st.amigo && !st.amigo.items.every(([c, i]) => RAMOS[c] && RAMOS[c].s[i])) st.amigo = null; if (!ZONAS[st.z]) st.z = 'ramos';
   if (traerAmigo(location.hash)) { history.replaceState(null, '', location.pathname); st.tab = 'ver'; avisar('Te compartieron un horario: compáralo con el tuyo'); }
   antes = JSON.stringify(st); posit(); setInterval(posit, 30000);
