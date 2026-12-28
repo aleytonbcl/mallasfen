@@ -107,6 +107,7 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:700 17px Gabarito,sans-s
 #panel:empty{padding:0}
 .plan,main{max-width:calc(1400px + 2*max(4vw,16px))}
 .fe{margin:10px 0 4px}.eleg{padding:0 0 12px}.eleg b{font-size:17px;margin-left:4px}.hallae{max-height:420px;overflow-y:auto;border:1.5px solid var(--lin);border-radius:12px;margin-bottom:14px}.hallae label{display:flex;gap:12px;padding:10px 12px;border-bottom:1px solid var(--lin);cursor:pointer;line-height:1.35}.hallae label:last-child{border:0}.hallae label:hover{background:var(--cam)}.hallae label.si{background:light-dark(#e4f8df,#1b3a2b)}.hallae b{font-weight:650;display:block}.hallae small{display:block;font-size:13.5px;color:var(--sua)}.hallae small.ok{color:light-dark(#1c7d48,#6fd19a)}.hallae small.mal2{color:var(--rojo)}.hallae:empty{display:none}
+.fu{border:2px solid var(--rojo);background:light-dark(#ffe3e6,#4a1623);border-radius:10px;padding:9px 12px;margin:2px 0 10px;font-size:14.5px;line-height:1.4}.chip.fuera{background:light-dark(#ffe3e6,#4a1623)!important;border-color:var(--rojo)!important}.fan{border:2px solid var(--rojo);border-radius:6px;background:light-dark(#ffe3e6,#4a1623);font-size:13px;font-weight:650;line-height:1.2;padding:4px 7px}.fan .cor{display:none}
 .pista{font-size:14.5px;margin-top:20px}
 .ops{display:flex;gap:10px;overflow-x:auto;padding:12px 3px 6px}.ops button{flex:none;width:112px;border:0;border-radius:12px;background:var(--bg);padding:9px;text-align:left;font-size:13px;line-height:1.25}.ops button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}.tp{color:var(--rojo);font-weight:700;display:block}
 .mini{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5px;margin-bottom:6px}.mini i{height:7px;background:var(--cam);border-radius:1.5px}.mini i.x{background:var(--c)}
@@ -119,7 +120,7 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:700 17px Gabarito,sans-s
 .pega{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.pega input{flex:1 1 240px;min-height:44px;font-size:16px;border:1.5px solid var(--sua);border-radius:10px;background:var(--bg);padding:6px 12px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#18225c;border:1px solid #6d7bc4;color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.22s;z-index:50;max-width:92vw}#toast.si{opacity:1;transform:translate(-50%,0)}
 footer{margin-top:20px;background:var(--cam);padding:28px max(4vw,16px)}footer div{max-width:1400px;margin:auto;display:grid;gap:10px 40px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));font-size:14.5px;line-height:1.5}footer a{color:var(--tinta)}
-@media(max-width:700px){.tabs button{font-size:14px}#grilla{grid-template-columns:42px repeat(5,minmax(0,1fr))}#grilla>*{min-height:54px}#grilla .hh{padding-right:4px}.bl{padding:4px 2px 4px 3px;font-size:12px;letter-spacing:-.35px;overflow-wrap:normal;border-radius:3px 7px 4px 8px}#grilla .dh{font-size:16px}#grilla .lib{font-size:16px}.cuad{padding:24px 3px 6px;border-radius:12px}.mesa{margin-inline:-8px}.posit{transform:rotate(.6deg)}.acc .bt{flex:1 1 auto}.bl .lar{display:none}.bl .cor{display:block}.bl span{font-size:12px}#grilla .oc{padding:2px 1px}}
+@media(max-width:700px){.tabs button{font-size:14px}#grilla{grid-template-columns:42px repeat(5,minmax(0,1fr))}#grilla>*{min-height:54px}#grilla .hh{padding-right:4px}.bl{padding:4px 2px 4px 3px;font-size:12px;letter-spacing:-.35px;overflow-wrap:normal;border-radius:3px 7px 4px 8px}#grilla .dh{font-size:16px}#grilla .lib{font-size:16px}.cuad{padding:24px 3px 6px;border-radius:12px}.mesa{margin-inline:-8px}.posit{transform:rotate(.6deg)}.acc .bt{flex:1 1 auto}.bl .lar{display:none}.bl .cor{display:block}.fan{padding:2px 3px;font-size:12px}.fan .lar{display:none}.fan .cor{display:block}.bl span{font-size:12px}#grilla .oc{padding:2px 1px}}
 </style>
 <section id="hoja">
   <div class="mesa">
@@ -197,7 +198,8 @@ function pedidos() {
   const usados = new Set(its.flatMap(i => i.ops.map(o => o.code)));
   for (const t in TIPO) {
     const n = Math.min(st.el[t] || 0, cupos(t).length), sel = elegidos(t), libre = st.elSel[t] ? porDefecto(t).filter(c => !sel.includes(c)) : [];
-    for (let k = 0; k < n; k++) { const suelto = st.elSel[t] && k >= sel.length; // pidió más cupos que ramos elegidos: el resto, cualquiera
+    if (st.elSel[t] && n >= sel.length) sel.forEach((c, k) => usados.has(c) || its.push({ key: 'e' + c, nombre: RAMOS[c].n, cr: t === 'LIB' || t === 'ESO' ? 2 : 6, grupo: t, sim: 'e' + k, ops: [{ code: c, secs: st.sec[c] || todas(c) }] }));
+    for (let k = st.elSel[t] && n >= sel.length ? sel.length : 0; k < n; k++) { const suelto = st.elSel[t] && k >= sel.length; // pidió más cupos que ramos elegidos: el resto, cualquiera
       its.push({ key: t + k, nombre: UNO[t], cr: t === 'LIB' || t === 'ESO' ? 2 : 6, grupo: t, sim: suelto ? 1 : 0, ops: (suelto ? libre : sel).filter(c => !usados.has(c)).map(c => ({ code: c, secs: st.sec[c] || todas(c) })) }); }
   }
   return its;
@@ -242,6 +244,36 @@ function avisoMallas() {
   const m = leerMallas(st.plan); if (!m) return '';
   if (st.duda) return `<div class="aviso" style="border-color:var(--tinta)"><b>Traje tu avance de Mallas FEN.</b> Ahí tienes ${m.c.length === 1 ? '1 ramo' : m.c.length + ' ramos'} como cursando. ¿Qué son?<br><button class="bt" data-trae="ok">Los apruebo este semestre</button><button class="bt" data-trae="tomar">Los quiero tomar en otoño</button></div>`;
   return `<button class="lnk" data-trae="a">Volver a traer mi avance de Mallas FEN</button>`;
+}
+
+// ---------- Ramos que no entraron ----------
+// Compara cada sección del ramo que quedó fuera con el horario en pantalla y dice qué lo impide
+function motivo(key, o) {
+  const it = (res.its || []).find(x => x.key === key); if (!it) return null;
+  const secs = it.ops.flatMap(p => p.secs.map(i => [p.code, i])), modo = st.pref.ayu;
+  const ch = secs.map(([c, i]) => { const s = Motor.seccion(c, i, modo), l = [];
+    for (const r of o.ramos) for (let d = 0; d < 5; d++) for (let b = 0; b < 9; b++) {
+      const fc = s.cat[d] >> b & 1, fa = s.ayu[d] >> b & 1, rc = r.cat[d] >> b & 1, ra = r.ayu[d] >> b & 1;
+      if ((fc || fa) && (rc || ra) && (modo !== 'tope' || (fc && rc))) l.push({ r, d, b, fa: !fc, ra: !rc });
+    } return { c, i, l }; });
+  const id = x => [x.r.key, x.d, x.b, x.fa, x.ra].join(), siempre = ch.length ? ch[0].l.filter(x => ch.every(y => y.l.some(z => id(z) === id(x)))) : [];
+  const frase = l => { const g = {}; l.forEach(x => (g[[x.r.key, x.fa, x.ra]] = g[[x.r.key, x.fa, x.ra]] || []).push(x)); return Object.values(g).map(v => `su ${v[0].fa ? 'ayudantía' : 'cátedra'} (${texto(v.map(x => x.d * 9 + x.b))}) topa con la ${v[0].ra ? 'ayudantía' : 'cátedra'} de ${nom(v[0].r)}`).join(', y '); };
+  const n = ch.length, may = s => s[0].toUpperCase() + s.slice(1), varios = it.ops.length > 1;
+  const txt = varios ? `Ninguno de los ${it.ops.length} ramos entre los que busqué cabe con el resto.` : siempre.length ? may(frase(siempre)) + (n > 1 ? `, en sus ${n} secciones.` : '. Tiene una sola sección.')
+    : ch.slice(0, 4).map(x => `${n > 1 ? 'Sección ' + secN(x.c, x.i) + ': ' : ''}${frase(x.l) || 'calza sola, pero no junto a los demás'}.`).join(' ');
+  const ayu = modo === 'sin' && ch.some(x => x.l.length && x.l.every(z => z.fa || z.ra));
+  return { nombre: it.nombre, key, txt, ayu, celdas: varios ? [] : siempre, culpa: [...new Map(siempre.map(x => [x.r.key, x.r])).values()] };
+}
+const motivos = o => o && !ver && o.claves ? o.claves.map(k => motivo(k, o)).filter(Boolean) : [];
+// Lo marca también al lado del ramo, en Por tomar, que es donde uno está mirando
+function marcarFuera() {
+  $('panel').querySelectorAll('.fu').forEach(x => x.remove()); $('panel').querySelectorAll('.chip.fuera').forEach(x => x.classList.remove('fuera'));
+  for (const x of motivos(actual())) {
+    const c = x.key.slice(1), chip = $('panel').querySelector(`[data-saca="${c}"]`), caja = $('panel').querySelector(`[data-tomo="${x.key}"], [data-extra="${x.key}"]`);
+    const donde = chip ? chip.parentNode : caja ? caja.closest('.fila') : ($('panel').querySelector(`[data-el="${x.key.replace(/\d+$/, '')}"]`) || { closest: () => null }).closest('.fila'); if (!donde) continue;
+    if (chip) chip.classList.add('fuera');
+    donde.insertAdjacentHTML('afterend', `<div class="fu"><b>${chip ? x.nombre + ' no' : 'No'} está en este horario.</b> ${x.txt}${x.ayu ? '<br><button class="lnk" data-tope="1">Ver cómo queda con el tope</button>' : ''}</div>`);
+  }
 }
 
 // ---------- Panel ----------
@@ -312,14 +344,15 @@ function pintarPanel() {
   $('panel').innerHTML = tab === 'ok' ? panelOk() : tab === 'tomar' ? panelTomar() : tab === 'pref' ? panelPref() : '';
   $('hoja').hidden = !ancho && tab !== 'ver';
   if ($('busca')) { $('busca').value = q; hallar(); $('buscae').value = qe; hallarE(); }
-  lado.scrollTop = y;
+  marcarFuera(); lado.scrollTop = y;
   if (sel) { const f = $('panel').querySelector(sel); if (f) f.focus({ preventScroll: true }); }
 }
 // Marca o desmarca un electivo. El primero que se marca reemplaza al "me da lo mismo".
 function elige(t, c) {
   if (st.extra.includes(c)) { st.extra = st.extra.filter(x => x !== c); return cambio(); }
   if (!cupos(t).length) { st.extra.push(c); avisar(`Ya completaste ${TIPO[t].toLowerCase()}, así que lo agregué como ramo extra`); return cambio(); }
-  const a = alterna(st.elSel[t] || [], c); if (a.length) { st.elSel[t] = a; st.el[t] = Math.max(1, st.el[t] || 0); } else delete st.elSel[t];
+  const eran = (st.elSel[t] || []).length, a = alterna(st.elSel[t] || [], c), n = st.el[t] || 0;
+  if (a.length) { st.elSel[t] = a; st.el[t] = a.length < eran && n === eran ? a.length : Math.max(1, n); } else { delete st.elSel[t]; if (n === 1) st.el[t] = 0; }
   cambio();
 }
 // Todos los electivos en una sola lista: cada ramo va al primer tipo donde le queda cupo
@@ -353,13 +386,17 @@ const nom = (r, i) => r.grupo ? RAMOS[r.code].n : r.nombre;
 const mins = m => m >= 60 ? (m / 60 | 0) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min';
 function pintarHoja() {
   const o = actual(), p = st.pref, col = colores(o);
-  $('tit').textContent = ver ? ver.n : !res.its || !res.its.length ? 'Elige qué ramos quieres tomar' : o ? `Opción ${cual + 1} de ${res.ops.length}` : 'No encontré un horario';
+  $('tit').textContent = ver ? ver.n : !res.its || !res.its.length ? 'Elige qué ramos quieres tomar' : o ? `Opción ${cual + 1} de ${res.ops.length}${o.fuera && o.fuera.length ? ', incompleta' : ''}` : 'No encontré un horario';
   $('ant').disabled = $('sig').disabled = !!ver || res.ops.length < 2; $('acc').hidden = $('herr').hidden = !o; $('desh').disabled = !pila.length;
   let av = ver ? `<div class="aviso" style="border-color:var(--ink)">Estás viendo un horario guardado. <button class="bt" data-acc="cierra" style="margin:0 0 0 8px">Volver a mis opciones</button></div>` : '';
-  if (res.choque && !ver) av += `<div class="aviso"><b>No se puede tomar todo junto.</b>${res.choque.length ? `<ul>${res.choque.map(x => `<li>${x[0]} y ${x[1]} topan en todas sus secciones.</li>`).join('')}</ul>` : ' De a dos calzan, pero no todos a la vez.'}${res.porAyu ? `<p>El tope es solo por ayudantías.${res.ayuTope >= 2 ? ' Aun así, son ' + res.ayuTope + ' las que chocan y es probable que la Escuela no lo autorice.' : ''}</p><button class="bt pri" data-acc="tope">Ver cómo quedaría con el tope</button>` : ''}${o ? `<p style="margin-top:8px">Mientras tanto, esta opción deja fuera: <b>${o.fuera.join(', ')}</b>.</p>` : ''}</div>`;
-  else if (o && o.malas && !ver) {
-    const ds = o.rompe.filter(x => x[0] === 'd').map(x => DIAS[x[1]].toLowerCase()), q2 = [ds.length && 'ir el ' + ds.join(' y el '), o.rompe.includes('h') && 'clases fuera de tus horas', o.rompe.includes('b') && 'un bloque que marcaste ocupado'].filter(Boolean);
-    av += `<div class="aviso"><b>${cual ? 'Esta opción' : 'Ningún horario cumple todo. El más cercano'} tiene ${q2.join(', ')}.</b> ${o.malas === 1 ? 'Es 1 bloque, marcado' : 'Son ' + o.malas + ' bloques, marcados'} en rojo.${p.ayu !== 'no' && o.ramos.some(r => r.ayu.some(Boolean)) ? '<br><button class="bt" data-acc="noayu">Probar sin contar ayudantías</button>' : ''}</div>`;
+  const mot = motivos(o);
+  if (res.choque && !ver) {
+    const culpa = mot.length === 1 ? mot[0].culpa : [], ayu = mot.some(x => x.ayu);
+    av += `<div class="aviso grave" role="alert"><b>${mot.length ? (mot.length === 1 ? 'Falta 1 ramo' : 'Faltan ' + mot.length + ' ramos') + ' en este horario: no se puede tomar todo junto.' : 'No se puede tomar todo junto.'}</b>${mot.length ? `<ul>${mot.map(x => `<li><b>${x.nombre}</b> quedó fuera. ${x.txt}</li>`).join('')}</ul>` : ''}${ayu && res.porAyu ? `Se puede armar completo si aceptas el tope de ayudantía${res.ayuTope >= 2 ? `, pero serían ${res.ayuTope} ayudantías con tope y es probable que la Escuela no lo autorice` : ', aunque necesitas que Secretaría lo permita'}.` : ''}<div>${ayu ? '<button class="bt pri" data-acc="tope">Ver cómo queda con el tope</button>' : ''}${culpa.slice(0, 2).map(r => `<button class="bt" data-quita="${r.key}">Sacar ${nom(r)}</button>`).join('')}</div></div>`;
+  }
+  if (o && o.malas && !ver) {
+    const ds = o.rompe.filter(x => x[0] === 'd').map(x => DIAS[x[1]].toLowerCase()), lista = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1] : a[0], q2 = [ds.length && 'te hace ir el ' + lista(ds), o.rompe.includes('h') && 'tiene clases fuera de tus horas', o.rompe.includes('b') && 'usa un bloque que marcaste ocupado'].filter(Boolean);
+    av += `<div class="aviso"><b>${cual ? 'Esta opción' : 'Ningún horario cumple tus preferencias. El más cercano'} ${lista(q2)}.</b> ${o.malas === 1 ? 'Es 1 bloque, marcado' : 'Son ' + o.malas + ' bloques, marcados'} en rojo.${p.ayu !== 'no' && o.ramos.some(r => r.ayu.some(Boolean)) ? '<br><button class="bt" data-acc="noayu">Probar sin contar ayudantías</button>' : ''}</div>`;
   }
   if (o && o.topes.length) {
     const de = k => nom(o.ramos.find(r => r.key === k)), grave = o.ayuTope >= 2;
@@ -369,6 +406,7 @@ function pintarHoja() {
   if (!ver && res.sinOpcion && res.sinOpcion.length) av += `<div class="aviso">No dejaste ninguna sección o electivo marcado para: ${res.sinOpcion.join(', ')}.</div>`;
   $('aviso').innerHTML = av;
   $('datos').innerHTML = o ? [[o.dias, o.dias === 1 ? 'día en la U' : 'días en la U'], [o.ventanas, o.ventanas === 1 ? 'ventana' : 'ventanas'], ...(o.minutos ? [[mins(o.minutos), 'de espera a la semana']] : []), ...(o.entra >= 0 ? [[hora(o.entra), 'lo más temprano'], [horaF(o.sale), 'lo más tarde']] : [])].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('') : '';
+  const topa = {}; mot.forEach(x => x.celdas.forEach(z => (topa[z.d * 9 + z.b] = topa[z.d * 9 + z.b] || new Set()).add((z.fa ? 'ayud. de ' : '') + x.nombre)));
   let ult = 7, nb = 0; if (o && o.v.some(m => m >> 8 & 1)) ult = 8;
   const am = st.amigo ? opcion(st.amigo.items) : null; if (am && am.v.some(m => m >> 8 & 1)) ult = 8;
   let h = '<div class="dh"></div>' + DIAS.map((d, i) => `<div class="dh"><span>${matchMedia('(max-width:700px)').matches ? DC[i] : d}</span></div>`).join('');
@@ -378,14 +416,14 @@ function pintarHoja() {
       const ps = o ? o.ramos.flatMap(r => [r.cat[d] >> b & 1 && [r, 0], r.ayu[d] >> b & 1 && !(r.cat[d] >> b & 1) && [r, 1]].filter(Boolean)) : [];
       const fuera = !p.dias[d] || b < p.desde || b > p.hasta, bq = p.bloqueo.includes(d * 9 + b), suyo = am && am.v[d] >> b & 1;
       const m = o ? o.v[d] : 0, hueco = m && !(m >> b & 1) && m & ((1 << b) - 1) && m >> b, alm = hueco && (b === 3 || b === 4) && !(b === 4 && !(m >> 3 & 1));
-      h += ps.length ? `<div class="oc ${suyo ? 'am' : ''}">${ps.map(([r, a]) => `<div style="--n:${nb++}" class="bl ${col[r.key]} ${a ? 'ay' : ''} ${fuera || bq || ps.length > 1 ? 'mal' : ''}" title="${nom(r)}"><div class="lar">${nom(r)}</div><div class="cor">${r.code}</div><span>${a ? 'Ayud.' : r.secs.map(i => RAMOS[r.code].s[i][0]).filter(Boolean).slice(0, 3).join(' o ')}</span></div>`).join('')}</div>`
+      h += ps.length ? `<div class="oc ${suyo ? 'am' : ''}">${ps.map(([r, a]) => `<div style="--n:${nb++}" class="bl ${col[r.key]} ${a ? 'ay' : ''} ${fuera || bq || ps.length > 1 ? 'mal' : ''}" title="${nom(r)}"><div class="lar">${nom(r)}</div><div class="cor">${r.code}</div><span>${a ? 'Ayud.' : r.secs.map(i => RAMOS[r.code].s[i][0]).filter(Boolean).slice(0, 3).join(' o ')}</span></div>`).join('')}${topa[d * 9 + b] ? `<div class="fan"><span class="lar">No cupo aquí: ${[...topa[d * 9 + b]].join(', ')}</span><span class="cor">Tope</span></div>` : ''}</div>`
         : `<button class="lib ${fuera || bq ? 'bloq' : ''} ${suyo ? 'am' : ''}" data-bq="${d * 9 + b}" aria-pressed="${bq}" aria-label="${DIAS[d]} ${hora(b)}: ${bq ? 'no puedes, tocar para liberar' : 'libre, tocar si no puedes'}">${bq ? 'no puedo' : fuera ? '' : alm ? 'almuerzo' : hueco ? 'ventana' : ''}</button>`;
     }
   }
   $('grilla').innerHTML = h;
   $('ops').hidden = !!ver;
-  $('ops').innerHTML = res.ops.length > 1 ? res.ops.map((x, i) => `<button data-op="${i}" aria-pressed="${i === cual}">${mini(x)}${x.dias} días, ${x.ventanas} vent.${x.ayuTope ? `<span class="tp">${x.ayuTope === 1 ? '1 ayud. topa' : x.ayuTope + ' ayud. topan'}</span>` : ''}</button>`).join('') : '';
-  pintarZona(); if ($('hallae')) hallarE();
+  $('ops').innerHTML = res.ops.length > 1 ? res.ops.map((x, i) => `<button data-op="${i}" aria-pressed="${i === cual}">${mini(x)}${x.dias} días, ${x.ventanas} vent.${x.fuera.length ? `<span class="tp">Falta ${x.fuera.length === 1 ? x.fuera[0] : x.fuera.length + ' ramos'}</span>` : ''}${x.ayuTope ? `<span class="tp">${x.ayuTope === 1 ? '1 ayud. topa' : x.ayuTope + ' ayud. topan'}</span>` : ''}</button>`).join('') : '';
+  pintarZona(); if ($('hallae')) hallarE(); marcarFuera();
 }
 
 // Lo que está en pantalla: una opción del buscador o un horario guardado
@@ -495,7 +533,8 @@ $('carrera').onchange = $('malla').onchange = cambiaPlan;
 $('cero').onclick = () => { const p = st.plan; st = { ...ejemplo(), plan: p, ok: {}, tomo: [], el: {}, tab: 'ok' }; traer('a'); cambio(); };
 $('panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.trae) { traer(d.trae); cambio(); }
+  if (d.tope) { st.pref.ayu = 'tope'; cambio(); }
+  else if (d.trae) { traer(d.trae); cambio(); }
   else if (d.ok) { st.ok[st.plan] = alterna(ok(), d.ok); st.tomo = st.tomo.filter(x => x !== d.ok); cambio(); }
   else if (d.abre) { abiertos.has(d.abre) ? abiertos.delete(d.abre) : abiertos.add(d.abre); pintarPanel(); }
   else if (d.el) { st.el[d.el] = Math.max(0, Math.min((st.el[d.el] || 0), cupos(d.el).length) + +d.d); cambio(); }
@@ -538,6 +577,7 @@ $('hoja').addEventListener('click', e => {
   else if (d.op) ir(+d.op);
   else if (d.fija) { st.sec[d.fija] = d.ss.split(',').map(Number); cambio(); }
   else if (d.suelta) { delete st.sec[d.suelta]; cambio(); }
+  else if (d.quita) { const it = res.its.find(x => x.key === d.quita); if (it) { if (it.key[0] === 'e' && it.grupo) elige(it.grupo, it.ops[0].code); else { st.tomo = st.tomo.filter(x => x !== it.key); st.extra = st.extra.filter(x => x !== it.key); if (it.grupo) st.el[it.grupo] = Math.max(0, st.el[it.grupo] - 1); cambio(); } } }
   else if (d.acc === 'tope') { st.pref.ayu = 'tope'; cambio(); }
   else if (d.acc === 'sintope') { st.pref.ayu = 'sin'; cambio(); }
   else if (d.acc === 'noayu') { st.pref.ayu = 'no'; cambio(); }

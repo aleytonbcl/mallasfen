@@ -147,12 +147,12 @@ const Motor = (() => {
   }
 
   function armar(r, fijos, pref) {
-    const ramos = [], fuera = [];
+    const ramos = [], fuera = [], claves = [];
     r.sel.forEach((s, i) => {
-      const it = fijos[i]; if (s < 0) { fuera.push(it.nombre); return; }
+      const it = fijos[i]; if (s < 0) { fuera.push(it.nombre); claves.push(it.key); return; }
       const c = it.c[s]; ramos.push({ key: it.key, nombre: it.nombre, grupo: it.grupo, code: c.code, secs: c.secs, cat: c.cat, ayu: c.ayu });
     });
-    return medir(ramos, pref, fuera, r.cost);
+    return { ...medir(ramos, pref, fuera, r.cost), claves };
   }
 
   // Todo lo que se muestra de un horario ya armado. ramos: [{key, nombre, grupo, code, secs, cat, ayu}]
