@@ -39,7 +39,7 @@ select,input[type=search]{min-height:44px;font-size:16px;border:1.5px solid var(
 <div class="plan">
   <label>Carrera<select id="carrera"><option value="la">Ingeniería Comercial, Administración</option><option value="le">Ingeniería Comercial, Economía</option><option value="ca">Contador Auditor</option><option value="ii">Información y Control de Gestión</option></select></label>
   <label>Malla<select id="malla"><option value="old">Anterior (ENGEP305, tres dígitos)</option><option value="new">2026 (ENGEP3005, cuatro dígitos)</option></select></label>
-  <div class="ej" id="ej"><span class="sua">Estás viendo un ejemplo.</span><button class="bt pri" id="cero">Empezar con lo mío</button></div>
+  <div class="ej"><button class="bt" id="cero">Empezar de cero</button><button class="bt" id="muestra">Ver un ejemplo</button></div>
 </div>
 
 <style>
@@ -108,7 +108,7 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:700 17px Gabarito,sans-s
 .plan,main{max-width:calc(1400px + 2*max(4vw,16px))}
 .fe{margin:10px 0 4px}.eleg{padding:0 0 12px}.eleg b{font-size:17px;margin-left:4px}.hallae{max-height:420px;overflow-y:auto;border:1.5px solid var(--lin);border-radius:12px;margin-bottom:14px}.hallae label{display:flex;gap:12px;padding:10px 12px;border-bottom:1px solid var(--lin);cursor:pointer;line-height:1.35}.hallae label:last-child{border:0}.hallae label:hover{background:var(--cam)}.hallae label.si{background:light-dark(#e4f8df,#1b3a2b)}.hallae b{font-weight:650;display:block}.hallae small{display:block;font-size:13.5px;color:var(--sua)}.hallae small.ok{color:light-dark(#1c7d48,#6fd19a)}.hallae small.mal2{color:var(--rojo)}.hallae:empty{display:none}
 .fu{border:2px solid var(--rojo);background:light-dark(#ffe3e6,#4a1623);border-radius:10px;padding:9px 12px;margin:2px 0 10px;font-size:14.5px;line-height:1.4}.chip.fuera{background:light-dark(#ffe3e6,#4a1623)!important;border-color:var(--rojo)!important}.fan{border:2px solid var(--rojo);border-radius:6px;background:light-dark(#ffe3e6,#4a1623);font-size:13px;font-weight:650;line-height:1.2;padding:4px 7px}.fan .cor{display:none}
-.gru{margin-top:20px}.gru>h3{font-size:19px;padding-bottom:4px;border-bottom:2px solid var(--ink)}.gru>p{padding-top:6px}.niv{position:sticky;top:0;z-index:1;padding:9px 12px;font-size:16px;background:var(--ink);color:var(--sobre);display:flex;justify-content:space-between}.niv span{font:600 14px Figtree,sans-serif}.niv.POS{background:light-dark(#573b94,#d9c2ff);color:light-dark(#fff,#1d1238)}
+.gru{margin-top:20px}.gru>h3{font-size:19px;padding-bottom:4px;border-bottom:2px solid var(--ink)}.gru>p{padding-top:6px}.niv{position:sticky;top:0;z-index:1;padding:9px 12px;font-size:16px;background:var(--ink);color:var(--sobre);display:flex;justify-content:space-between}.niv span{font:600 14px Figtree,sans-serif}.niv.PROF{background:light-dark(#0b6b4f,#9fe6c9);color:light-dark(#fff,#06291e)}.niv.POS{background:light-dark(#573b94,#d9c2ff);color:light-dark(#fff,#1d1238)}
 .pista{font-size:14.5px;margin-top:20px}
 .ops{display:flex;gap:10px;overflow-x:auto;padding:12px 3px 6px}.ops button{flex:none;width:112px;border:0;border-radius:12px;background:var(--bg);padding:9px;text-align:left;font-size:13px;line-height:1.25}.ops button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}.tp{color:var(--rojo);font-weight:700;display:block}
 .mini{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5px;margin-bottom:6px}.mini i{height:7px;background:var(--cam);border-radius:1.5px}.mini i.x{background:var(--c)}
@@ -132,7 +132,7 @@ footer{margin-top:20px;background:var(--cam);padding:28px max(4vw,16px)}footer d
     <p class="pista">Borde punteado: ayudantía. Toca un bloque vacío si a esa hora no puedes.</p>
     <div class="ops" id="ops"></div>
   </div>
-  <div class="acc" id="acc"><button class="bt pri" id="guarda">Guardar este horario</button><button class="bt" id="comparte">Compartir enlace</button><button class="bt" id="foto">Descargar imagen</button><button class="bt" id="cal">Llevar a mi calendario</button><button class="bt" id="copiar">Copiar texto</button></div>
+  <div class="acc" id="acc"><button class="bt pri" id="guarda">Guardar este horario</button><button class="bt" id="comparte">Compartir mi horario</button><button class="bt" id="sitio">Compartir la página, sin mis datos</button><button class="bt" id="foto">Descargar imagen</button><button class="bt" id="cal">Llevar a mi calendario</button><button class="bt" id="copiar">Copiar texto</button></div>
   <div class="herr" role="tablist" id="herr"></div>
   <div id="zona"></div>
 </section>
@@ -154,7 +154,11 @@ const $ = i => document.getElementById(i), DIAS = ['Lunes', 'Martes', 'Miércole
 // PRO y MAG comparten los cupos del ciclo profesional: uno se llena con ramos de pregrado y el otro con ramos de magíster
 const TIPO = { LIB: 'Libres', ESO: 'Electivos de Entorno Social', PROF: 'Electivos de Profundización', NEG: 'Electivo de Negocios para la Economía', PRO: 'Electivos profesionales', MAG: 'Electivos de magíster' };
 const UNO = { LIB: 'Libre', ESO: 'Entorno Social', PROF: 'Profundización', NEG: 'Negocios para la Economía', PRO: 'Profesional', MAG: 'Magíster' };
-const NIVEL = { LIB: 'Libres', ESO: 'Entorno social', PRE: 'Pregrado', POS: 'Postgrado' }, nivel = c => /^(LIB|ESO)/.test(c) ? c.slice(0, 3) : RAMOS[c].g ? 'POS' : 'PRE';
+// Electivos de Profundización de Administración en otoño 2027 y lo que piden, según el Portal. De Economía no tenemos la lista.
+const PROFUN = { la: { GIN4150: ['FIN2505', 'IDI3506', 'MEC3005', 'MKT2005'], GIN4200: ['FIN2505', 'IDI3506', 'MEC3005', 'MKT2005'], NEG3720: ['NEG3510', 150] } };
+const profun = () => PROFUN[esp()] || null;
+const NIVEL = { LIB: 'Libres', ESO: 'Entorno social', PROF: 'Profundización', PRE: 'Pregrado', POS: 'Postgrado' }, NOMN = { ...NIVEL, PROF: 'Electivos de profundización', PRE: 'Electivos profesionales de pregrado', POS: 'Electivos de postgrado' };
+const nivel = c => /^(LIB|ESO)/.test(c) ? c.slice(0, 3) : RAMOS[c].g ? 'POS' : (profun() || {})[c] ? 'PROF' : 'PRE', niveles = () => Object.keys(NIVEL).filter(k => k !== 'PROF' || profun());
 const PROG = { 'Economía': 'ECO621 STA620 ECO630 ECO863 STA662 ECO610 STA666', 'Análisis Económico': 'STA633 ECO641 ECO816 ECO821 ECO742', 'Finanzas': 'FIN818 FIN600 FIN711 DER605 STA607 FIN844 FIN825 FIN636 FIN637 FIN783 FIN620', 'Control de Gestión': 'CGE660 CGE601 CGE607 CGE620 CGE606', 'Marketing': 'MKT630 MKT640 MKT610 MKT671 MKT732', 'Gestión de Personas': 'MAN733 MAN652 MAN666 MAN650 MAN667', 'Sistemas de Información': 'GIN615 STA653 GIN617 GIN618 GIN616' };
 const progDe = c => Object.keys(PROG).find(p => PROG[p].split(' ').includes(c)) || '';
 const PESOS = { ventanas: 'Menos ventanas', dias: 'Ir menos días', tarde: 'Entrar tarde', temprano: 'Salir temprano', almuerzo: 'Almuerzo libre', parejo: 'Días parejos' };
@@ -162,7 +166,9 @@ const LLAVE = 'horario-fen-2027-1';
 const EN_SITIO = /pages\.dev$|^localhost$/.test(location.hostname);
 const prefBase = () => ({ dias: [1, 1, 1, 1, 1], desde: 0, hasta: 8, bloqueo: [], ayu: 'sin', pesos: { ventanas: 2, dias: 1, tarde: 0, temprano: 0, almuerzo: 1, parejo: 0 } });
 const ejemplo = () => ({ plan: 'old_la', ok: { old_la: PLANES.old_la.filter(r => r.s < 6).map(r => r.i) }, tomo: ['NEG310', 'FIN415', 'MKT355', 'CON360', 'NEG260'], el: { LIB: 1 }, elSel: {}, sec: {}, extra: [], pref: prefBase(), ej: true, tab: 'tomar', fav: [], amigo: null, z: 'ramos' });
-let st = ejemplo(), res = { ops: [] }, cual = 0, ver = null, pila = [], antes = '', abiertos = new Set(), reloj = 0, q = '', qe = '', fe = '', calza = false;
+// Alguien que entra por primera vez parte en blanco, con cualquier enlace
+const vacio = (p = 'old_la') => ({ ...ejemplo(), plan: p, ok: {}, tomo: [], el: {}, ej: false, tab: 'ok' });
+let st = vacio(), res = { ops: [] }, cual = 0, ver = null, pila = [], antes = '', abiertos = new Set(), reloj = 0, q = '', qe = '', fe = '', calza = false;
 
 const plan = () => PLANES[st.plan], esp = () => st.plan.slice(4), ok = () => st.ok[st.plan] || (st.ok[st.plan] = []);
 const cod = c => 'EN' + c, hora = b => BLOQ[b][0].replace(/^0/, ''), horaF = b => BLOQ[b][1].replace(/^0/, '');
@@ -172,6 +178,8 @@ const okNuevo = () => new Set(plan().filter(r => ok().includes(r.i)).flatMap(r =
 const texto = hs => { const g = {}; hs.forEach(h => (g[h % 9] = g[h % 9] || []).push(DC[h / 9 | 0])); return Object.entries(g).map(([b, d]) => d.join(' y ') + ' ' + hora(b)).join(', '); };
 const horario = s => !s[2].length && !s[3].length ? 'Sin horario publicado' : texto(s[2]) + (s[3].length ? '. Ayudantía ' + texto(s[3]) : '');
 const nomReq = x => typeof x === 'number' ? x + ' créditos aprobados' : (plan().find(r => r.i === x) || {}).n || (RAMOS[x] ? RAMOS[x].n : NOMBRES[x] || cod(x));
+// el requisito viene con código nuevo: muestra el nombre que tiene en la malla de cada uno
+const nomReqN = x => typeof x === 'number' ? nomReq(x) : (plan().find(r => r.e === x || (r.o || []).includes(x)) || { n: nomReq(x) }).n;
 const faltan = r => r.q.filter(x => typeof x === 'number' ? creditosOk() < x : !ok().includes(x));
 const seDicta = r => (r.o || []).some(c => RAMOS[c]);
 const slot = t => t === 'PRO' ? 'MAG' : t, hay = t => plan().some(r => r.t === slot(t)), libres = t => plan().filter(r => r.t === slot(t) && !ok().includes(r.i));
@@ -184,12 +192,10 @@ const todas = c => RAMOS[c].s.map((_, i) => i);
 function opcionesDe(t) {
   if (t === 'LIB' || t === 'ESO') return Object.keys(RAMOS).filter(c => c.startsWith(t)).map(c => [c, '']);
   const mios = new Set(plan().flatMap(r => r.o || [])), an = okNuevo(), cr = creditosOk();
-  if (t !== 'MAG') return ELECTIVOS.filter(c => !mios.has(c)).map(c => [c, '']);
-  return Object.keys(MAGISTER).map(c => {
-    const r = MAGISTER[c][esp()]; if (!r) return [c, 'La lista de Secretaría no lo ofrece a tu carrera'];
-    const f = r.filter(x => typeof x === 'number' ? cr < x : !an.has(x));
-    return [c, f.length ? 'Te falta: ' + f.map(nomReq).join(', ') : ''];
-  });
+  const pf = profun(), pide = (c, r) => { const f = r.filter(x => typeof x === 'number' ? cr < x : !an.has(x)); return [c, f.length ? 'Te falta: ' + f.map(nomReqN).join(', ') : '']; };
+  if (t === 'PROF' && pf) return Object.keys(pf).map(c => pide(c, pf[c]));
+  if (t !== 'MAG') return ELECTIVOS.filter(c => !mios.has(c) && !(pf && pf[c])).map(c => [c, '']);
+  return Object.keys(MAGISTER).map(c => MAGISTER[c][esp()] ? pide(c, MAGISTER[c][esp()]) : [c, 'La lista de Secretaría no lo ofrece a tu carrera']);
 }
 const porDefecto = t => opcionesDe(t).filter(([c, f]) => !f && RAMOS[c].s.some(s => s[2].length) && !/Hombres|Mujeres/.test(RAMOS[c].n)).map(x => x[0]);
 const elegidos = t => (st.elSel[t] || porDefecto(t)).filter(c => RAMOS[c]);
@@ -212,7 +218,7 @@ function pedidos() {
 }
 const total = () => pedidos().reduce((a, i) => a + i.cr, 0);
 
-function guardar() { try { localStorage.setItem(LLAVE, JSON.stringify(st)); } catch (e) {} }
+function guardar() { try { localStorage.setItem(LLAVE, JSON.stringify({ ...st, amigo: null })); } catch (e) {} }
 function cambio(recalcula = true) {
   st.ej = false; const ya = JSON.stringify(st); if (antes && ya !== antes) { pila.push(antes); if (pila.length > 40) pila.shift(); } antes = ya; ver = null;
   guardar(); pintarPanel(); $('desh').disabled = !pila.length;
@@ -317,13 +323,13 @@ function panelTomar() {
       + ((n || st.elSel[x]) && ab ? `<div class="secs">${st.elSel[x] ? `<div><button class="lnk" data-todos="${x}">Volver a "me da lo mismo"</button></div>` : ''}${ops.map(([c, f]) => { const gr = eti(c), on = !!st.elSel[x] && sel.includes(c); return (gr && gr !== g ? (g = gr, `<h3 style="margin-top:10px">${gr}</h3>`) : '') + `<label>${chk(`data-eo="${x}" data-c="${c}"`, on)}<span><b>${RAMOS[c].n}</b> ${cod(c)}<br>${RAMOS[c].s.map(horario).filter((v, i, a) => a.indexOf(v) === i).join('<br>')}${f ? `<br><span style="color:var(--rojo)">${f}</span>` : ''}</span></label>`; }).join('')}</div>` : '') + '</div>';
   };
   const grupo = (tit, sub, ts) => { const v = ts.filter(hay); return v.length ? `<div class="gru"><h3>${tit}</h3>${sub ? `<p class="sua">${sub}</p>` : ''}${v.map(filaEl).join('')}</div>` : ''; };
-  const ic = esp()[0] === 'l', els = grupo('Libres y entorno social', '', ['LIB', 'ESO']) + grupo('Electivos de pregrado', ic ? 'Si vas por la vía magíster, los profesionales son máximo 3.' : '', ['PROF', 'NEG', 'PRO']) + grupo('Electivos de postgrado', 'Usan los mismos cupos que los profesionales.', ['MAG']);
+  const ic = esp()[0] === 'l', els = grupo('Libres y entorno social', '', ['LIB', 'ESO']) + grupo('Electivos de profundización', profun() ? 'En otoño 2027 son solo estos ' + Object.keys(profun()).length + ', según el Portal.' : 'No tengo la lista de tu carrera, así que muestro todos los de pregrado. Confirma en el Portal cuáles cuentan.', ['PROF']) + grupo('Electivos de pregrado', ic ? 'Si vas por la vía magíster, los profesionales son máximo 3.' : '', ['NEG', 'PRO']) + grupo('Electivos de postgrado', 'Usan los mismos cupos que los profesionales.', ['MAG']);
   return `<div class="cred ${t > 34 ? 'pasa' : ''}"><b>${t} créditos</b> <span class="sua">${t > 34 ? 'El máximo normal es 34: necesitas una solicitud' : t && t < 18 ? 'El mínimo normal es 18' : 'de un máximo de 34'}</span><div class="barra"><i style="width:${Math.min(100, t / 34 * 100)}%"></i></div></div>
   <h2 style="margin:18px 0 4px">Puedes tomar</h2>${si.map(r => filaRamo(r)).join('') || '<p class="sua">Con lo que marcaste no queda ningún ramo obligatorio disponible. Revisa la pestaña Aprobados.</p>'}
   ${blOn.map(r => filaRamo(r, faltan(r))).join('')}
   <h2 style="margin:24px 0 8px">Electivos y libres</h2>
   <input type="search" id="buscae" placeholder="Yoga, marketing, lunes 13:25, en inglés…" aria-label="Buscar electivos y libres" autocomplete="off">
-  <div class="chips fe">${Object.keys(NIVEL).map(x => `<button class="chip" data-fe="${x}" aria-pressed="${fe === x}">${NIVEL[x]}</button>`).join('')}<button class="chip" data-calza="1" aria-pressed="${calza}">Solo los que calzan</button></div>
+  <div class="chips fe">${niveles().map(x => `<button class="chip" data-fe="${x}" aria-pressed="${fe === x}">${NIVEL[x]}</button>`).join('')}<button class="chip" data-calza="1" aria-pressed="${calza}">Solo los que calzan</button></div>
   <div id="hallae" aria-live="polite"></div>${els}
   <h2 style="margin:24px 0 8px">Agregar otro ramo</h2><input type="search" id="busca" placeholder="Nombre, código o profesor" aria-label="Buscar ramo" value=""><div id="hallados"></div>
   ${st.extra.map(c => `<div class="ramo"><div class="fila"><label>${chk(`data-extra="${c}"`, true)}<span><b>${RAMOS[c].n}</b><small>${RAMOS[c].cr} créditos, ${cod(c)}</small></span></label><button class="lnk" data-abre="x${c}">Secciones</button></div>${abiertos.has('x' + c) ? `<div class="secs">${secciones(c)}</div>` : ''}</div>`).join('')}
@@ -347,7 +353,7 @@ function panelPref() {
 function pintarPanel() {
   const ancho = matchMedia('(min-width:1000px)').matches, tab = ancho && st.tab === 'ver' ? 'tomar' : st.tab, lado = $('lado'), y = lado.scrollTop;
   const foco = document.activeElement, sel = foco && foco.closest && foco.closest('#panel') ? [...foco.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${a.value}"]`).join('') || (foco.id ? '#' + foco.id : '') : '';
-  $('carrera').value = esp(); $('malla').value = st.plan.slice(0, 3); $('ej').hidden = !st.ej;
+  $('carrera').value = esp(); $('malla').value = st.plan.slice(0, 3); $('muestra').hidden = st.ej || total() > 0; $('cero').hidden = !st.ej && !ok().length && !total();
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
   $('panel').innerHTML = tab === 'ok' ? panelOk() : tab === 'tomar' ? panelTomar() : tab === 'pref' ? panelPref() : '';
   $('hoja').hidden = !ancho && tab !== 'ver';
@@ -381,7 +387,7 @@ function hallarE() {
   // un bloque por nivel; va primero el que tenga la mejor coincidencia
   const niv = Object.keys(NIVEL), top = Object.fromEntries(niv.map(k => [k, Math.min(2, ...l.filter(x => nivel(x.c) === k).map(ini))]));
   l.sort((a, b) => top[nivel(a.c)] - top[nivel(b.c)] || niv.indexOf(nivel(a.c)) - niv.indexOf(nivel(b.c)) || ini(a) - ini(b) || !!a.f - !!b.f || b.ca - a.ca || (RAMOS[a.c].n < RAMOS[b.c].n ? -1 : 1));
-  caja.innerHTML = `<p class="sua" style="padding:4px 0">${l.length === 1 ? '1 ramo' : l.length + ' ramos'}${l.length && ps.length ? '. Con Enter marcas el primero' : ''}</p><div class="hallae">` + l.slice(0, 80).map((x, i) => { const k = nivel(x.c), tit = !i || nivel(l[i - 1].c) !== k ? `<h3 class="niv ${k}">${k === 'PRE' || k === 'POS' ? 'Electivos de ' + NIVEL[k].toLowerCase() : NIVEL[k]} <span>${l.filter(y => nivel(y.c) === k).length}</span></h3>` : '', r = RAMOS[x.c], hs = r.s.map(horario).filter((v, i, a) => a.indexOf(v) === i);
+  caja.innerHTML = `<p class="sua" style="padding:4px 0">${l.length === 1 ? '1 ramo' : l.length + ' ramos'}${l.length && ps.length ? '. Con Enter marcas el primero' : ''}</p><div class="hallae">` + l.slice(0, 80).map((x, i) => { const k = nivel(x.c), tit = !i || nivel(l[i - 1].c) !== k ? `<h3 class="niv ${k}">${NOMN[k]} <span>${l.filter(y => nivel(y.c) === k).length}</span></h3>` : '', r = RAMOS[x.c], hs = r.s.map(horario).filter((v, i, a) => a.indexOf(v) === i);
     return tit + `<label class="${marcado(x) ? 'si' : ''}">${chk(`data-eo="${x.t}" data-c="${x.c}"`, marcado(x))}<span><b>${r.n}</b><small>${cod(x.c)}, ${r.cr} créditos${progDe(x.c) ? ', Magíster en ' + progDe(x.c) : ''}${k === 'PRE' && x.cupo ? '. Ocupa un cupo ' + (x.t === 'PRO' ? 'profesional' : 'de ' + UNO[x.t]) : ''}</small><small>${hs.slice(0, 3).join('<br>')}${hs.length > 3 ? '<br>y ' + (hs.length - 3) + ' horarios más' : ''}</small>${x.f ? `<small class="mal2">${x.f}</small>` : otros.length && r.s.some(s => s[2].length) ? `<small class="${x.ca ? 'ok' : 'mal2'}">${x.ca ? 'Calza con tus ramos' : 'Topa con el horario que estás viendo'}</small>` : ''}</span></label>`; }).join('') + '</div>' + (l.length > 80 ? '<p class="sua">Hay más. Escribe algo para acotar.</p>' : '');
 }
 const plano = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -396,9 +402,10 @@ const nom = (r, i) => r.grupo ? RAMOS[r.code].n : r.nombre;
 const mins = m => m >= 60 ? (m / 60 | 0) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min';
 function pintarHoja() {
   const o = actual(), p = st.pref, col = colores(o);
-  $('tit').textContent = ver ? ver.n : !res.its || !res.its.length ? 'Elige qué ramos quieres tomar' : o ? `Opción ${cual + 1} de ${res.ops.length}${o.fuera && o.fuera.length ? ', incompleta' : ''}` : 'No encontré un horario';
+  $('tit').textContent = ver ? ver.n : !res.its || !res.its.length ? (ok().length ? 'Elige qué ramos quieres tomar' : 'Marca primero lo que tienes aprobado') : o ? `Opción ${cual + 1} de ${res.ops.length}${o.fuera && o.fuera.length ? ', incompleta' : ''}` : 'No encontré un horario';
   $('ant').disabled = $('sig').disabled = !!ver || res.ops.length < 2; $('acc').hidden = $('herr').hidden = !o; $('desh').disabled = !pila.length;
-  let av = ver ? `<div class="aviso" style="border-color:var(--ink)">Estás viendo un horario guardado. <button class="bt" data-acc="cierra" style="margin:0 0 0 8px">Volver a mis opciones</button></div>` : '';
+  let av = st.ej ? `<div class="aviso" style="border-color:var(--ink)"><b>Esto es un ejemplo inventado, no es de nadie.</b> <button class="bt" data-acc="cero" style="margin:0 0 0 8px">Borrarlo y armar el mío</button></div>` : '';
+  av += ver && ver.ajeno ? `<div class="aviso" style="border-color:var(--ink)"><b>Este horario es de quien te mandó el enlace, no tuyo.</b> No se guarda en tu navegador. Cuando armes el tuyo, los comparas en "Con alguien más".<br><button class="bt pri" data-acc="cierra">Armar mi horario</button></div>` : ver ? `<div class="aviso" style="border-color:var(--ink)">Estás viendo un horario guardado. <button class="bt" data-acc="cierra" style="margin:0 0 0 8px">Volver a mis opciones</button></div>` : '';
   const mot = motivos(o);
   if (res.choque && !ver) {
     const culpa = mot.length === 1 ? mot[0].culpa : [], ayu = mot.some(x => x.ayu);
@@ -487,8 +494,8 @@ function zPlanB(o) {
 function zCabe(o) {
   const usados = new Set(o.ramos.map(r => r.code)), an = okNuevo(), modo = st.pref.ayu, ocu = o.ramos.map(r => Motor.seccion(r.code, r.secs[0], modo)), cr = creds(o), p = st.pref;
   const pide = new Set(plan().filter(r => !r.t && !ok().includes(r.i) && !faltan(r).length && seDicta(r)).flatMap(r => r.o)), l = [];
-  const lista = { obl: [...pide], LIB: porDefecto('LIB'), ESO: porDefecto('ESO'), ele: opcionesDe('PROF').map(x => x[0]), MAG: opcionesDe('MAG').filter(x => !x[1]).map(x => x[0]) };
-  const nomF = { todo: 'Todo', obl: 'De mi malla', LIB: 'Libres', ESO: 'Entorno social', ele: 'Electivos de pregrado', MAG: 'Electivos de postgrado' }, vistos = new Set();
+  const lista = { obl: [...pide], LIB: porDefecto('LIB'), ESO: porDefecto('ESO'), PROF: profun() ? opcionesDe('PROF').filter(x => !x[1]).map(x => x[0]) : [], ele: opcionesDe('PRO').map(x => x[0]), MAG: opcionesDe('MAG').filter(x => !x[1]).map(x => x[0]) };
+  const nomF = { todo: 'Todo', obl: 'De mi malla', LIB: 'Libres', ESO: 'Entorno social', ...(profun() ? { PROF: 'Electivos de profundización' } : {}), ele: 'Electivos de pregrado', MAG: 'Electivos de postgrado' }, vistos = new Set();
   for (const t in lista) for (const c of lista[t]) {
     if (usados.has(c) || an.has(c) || vistos.has(c) || (filtro !== 'todo' && filtro !== t) || !RAMOS[c]) continue;
     const q = todas(c).map(i => ({ i, s: Motor.seccion(c, i, modo) })).filter(({ s }) => s.cat.some(Boolean) && ocu.every(y => !Motor.choca(s.dura, y.dura)) && s.v.every((m, d) => !m || (p.dias[d] && !(m & ((1 << p.desde) - 1)) && !(m >> p.hasta + 1) && ![...Array(9).keys()].some(b => m >> b & 1 && p.bloqueo.includes(d * 9 + b)))));
@@ -510,7 +517,7 @@ function zFav() {
 
 function zAmigo(o) {
   const pega = `<form class="pega" id="pega"><input id="enl" placeholder="Pega aquí el enlace que te mandaron" aria-label="Enlace del horario"><button class="bt pri">Comparar</button></form>`;
-  if (!st.amigo) return `<p>Pídele a alguien que apriete "Compartir enlace" y pégalo aquí. Verás las clases que tienen juntos y las horas en que los dos están libres.</p>${pega}`;
+  if (!st.amigo) return `<p>Pídele a alguien que apriete "Compartir mi horario" y pégalo aquí. Verás las clases que tienen juntos y las horas en que los dos están libres.</p>${pega}`;
   const a = opcion(st.amigo.items), jun = o.ramos.filter(r => a.ramos.some(x => x.code === r.code && r.secs.includes(x.secs[0]))), mismo = o.ramos.filter(r => !jun.includes(r) && a.ramos.some(x => x.code === r.code)), lib = [];
   for (let d = 0; d < 5; d++) { const x = o.v[d], y = a.v[d]; if (!x || !y) continue; const A = Motor.DIA[x], B = Motor.DIA[y], bs = []; for (let b = Math.max(A.p, B.p); b <= Math.min(A.u, B.u); b++) if (!((x | y) >> b & 1)) bs.push(b); if (bs.length) lib.push([d, bs]); }
   const co = DIAS.filter((_, d) => o.v[d] && a.v[d]);
@@ -540,7 +547,8 @@ const alterna = (a, x) => a.includes(x) ? a.filter(y => y !== x) : [...a, x];
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.tab = b.dataset.t; guardar(); pintarPanel(); if (st.tab === 'ver') pintarHoja(); };
 const cambiaPlan = () => { st.plan = $('malla').value + '_' + $('carrera').value; Object.assign(st, { tomo: [], el: {}, elSel: {}, sec: {}, extra: [], duda: false, tab: ok().length ? 'tomar' : 'ok' }); if (!ok().length) traer('a'); cambio(); };
 $('carrera').onchange = $('malla').onchange = cambiaPlan;
-$('cero').onclick = () => { const p = st.plan; st = { ...ejemplo(), plan: p, ok: {}, tomo: [], el: {}, tab: 'ok' }; traer('a'); cambio(); };
+$('cero').onclick = () => { st = { ...vacio(st.plan), fav: st.fav }; cambio(); avisar('Quedó en blanco. Puedes volver con Deshacer.'); };
+$('muestra').onclick = () => { pila.push(JSON.stringify(st)); st = { ...ejemplo(), fav: st.fav }; antes = JSON.stringify(st); if (!matchMedia('(min-width:1000px)').matches) st.tab = 'ver'; pintarPanel(); calcular(); };
 $('panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.tope) { st.pref.ayu = 'tope'; cambio(); }
@@ -581,7 +589,8 @@ $('hoja').addEventListener('click', e => {
   else if (d.vf) { const f = st.fav[d.vf]; ver = { n: f.n, o: opcion(f.items) }; pintarHoja(); $('hoja').scrollIntoView({ block: 'start' }); }
   else if (d.cf) compartir(st.fav[d.cf].items);
   else if (d.bf) { st.fav.splice(d.bf, 1); ver = null; suave(); }
-  else if (d.acc === 'cierra') { ver = null; pintarHoja(); }
+  else if (d.acc === 'cero') $('cero').click();
+  else if (d.acc === 'cierra') { const aj = ver.ajeno; ver = null; if (aj) { st.tab = ok().length ? 'tomar' : 'ok'; pintarPanel(); } pintarHoja(); }
   else if (d.acc === 'chao') { st.amigo = null; suave(); }
   else if (d.bq) { st.pref.bloqueo = alterna(st.pref.bloqueo, +d.bq); cambio(); }
   else if (d.op) ir(+d.op);
@@ -596,13 +605,14 @@ let tt = 0;
 function avisar(t) { $('toast').textContent = t; $('toast').className = 'si'; clearTimeout(tt); tt = setTimeout(() => $('toast').className = '', 3200); }
 const suave = () => { antes = JSON.stringify(st); guardar(); pintarHoja(); };
 async function copia(t, bien) { try { await navigator.clipboard.writeText(t); avisar(bien); } catch (e) { avisar('El navegador no dejó copiar'); } }
-const compartir = its => copia(Exportar.enlace(its), 'Enlace copiado. Lleva solo ramos y secciones, no tu avance.');
+const compartir = its => copia(Exportar.enlace(its), 'Copiado: quien lo abra verá tus ramos y secciones, no tu avance');
+$('sitio').onclick = () => copia('https://mallasfen.pages.dev/horario/', 'Copiado: solo la página, sin tus ramos');
 $('comparte').onclick = () => compartir(items(actual()));
 $('copiar').onclick = () => copia('Horario otoño 2027\n' + actual().ramos.map(r => `${nom(r)}: ${cod(r.code)}${RAMOS[r.code].s[r.secs[0]][0] ? '/' + r.secs.map(i => secN(r.code, i)).join(' o ') : ''}. ${horario(RAMOS[r.code].s[r.secs[0]])}`).join('\n'), 'Horario copiado');
 $('guarda').onclick = () => {
   const its = items(actual()), k = Exportar.codigo(its); if (st.fav.some(f => Exportar.codigo(f.items) === k)) { st.z = 'fav'; pintarZona(); return avisar('Ese horario ya estaba guardado'); }
   if (st.fav.length >= 8) return avisar('Tienes 8 guardados. Borra uno para guardar otro.');
-  let n = 1; while (st.fav.some(f => f.n === 'Horario ' + n)) n++; st.fav.push({ n: 'Horario ' + n, items: its }); st.z = 'fav'; st.ej = false; suave(); $('ej').hidden = true; avisar('Guardado como Horario ' + n);
+  let n = 1; while (st.fav.some(f => f.n === 'Horario ' + n)) n++; st.fav.push({ n: 'Horario ' + n, items: its }); st.z = 'fav'; st.ej = false; suave(); avisar('Guardado como Horario ' + n);
 };
 $('foto').onclick = async () => {
   const o = actual(), col = colores(o), k = r => +col[r.key].slice(1), bs = []; try { await Promise.all(['700 54px Gabarito', '650 21px Figtree', '500 20px Figtree'].map(f => document.fonts.load(f))); } catch (e) {}
@@ -627,10 +637,14 @@ function partir(prev) {
   } catch (e) {}
   if (st.ej && !matchMedia('(min-width:1000px)').matches) st.tab = 'ver';
   if (st.elSel.MAG) { const pr = st.elSel.MAG.filter(c => !MAGISTER[c]), po = st.elSel.MAG.filter(c => MAGISTER[c]); if (pr.length) { const n = st.el.MAG || 0; st.elSel.PRO = [...new Set([...(st.elSel.PRO || []), ...pr])]; if (po.length) st.elSel.MAG = po; else delete st.elSel.MAG; st.el.MAG = Math.min(n, po.length); st.el.PRO = Math.min(pr.length, Math.max(n - st.el.MAG, n ? 1 : 0)); } }
+  // lo que estaba en Profundización y no es de la lista pasa a los profesionales, si queda cupo
+  if (st.elSel.PROF && profun()) { const no = st.elSel.PROF.filter(c => !profun()[c]), si = st.elSel.PROF.filter(c => profun()[c]); if (no.length) { const n = st.el.PROF || 0; if (si.length) st.elSel.PROF = si; else delete st.elSel.PROF; st.el.PROF = Math.min(n, si.length); st.elSel.PRO = [...new Set([...(st.elSel.PRO || []), ...no])]; st.el.PRO = (st.el.PRO || 0) + n - st.el.PROF; } }
   st.fav = (st.fav || []).filter(f => f.items.every(([c, i]) => RAMOS[c] && RAMOS[c].s[i])); if (st.amigo && !st.amigo.items.every(([c, i]) => RAMOS[c] && RAMOS[c].s[i])) st.amigo = null; if (!ZONAS[st.z]) st.z = 'ramos';
-  if (traerAmigo(location.hash)) { history.replaceState(null, '', location.pathname); st.tab = 'ver'; avisar('Te compartieron un horario: compáralo con el tuyo'); }
+  st.amigo = prev && prev.st ? st.amigo : null; let llega = false;
+  if (traerAmigo(location.hash)) { history.replaceState(null, '', location.pathname); st.tab = 'ver'; if (total()) avisar('Te compartieron un horario: compáralo con el tuyo'); else llega = true; }
   antes = JSON.stringify(st); posit(); setInterval(posit, 30000);
   pintarPanel(); calcular();
+  if (llega) { ver = { n: 'Horario compartido', o: opcion(st.amigo.items), ajeno: true }; st.z = 'ramos'; pintarHoja(); st.z = 'amigo'; }
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ st }));
