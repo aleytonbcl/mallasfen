@@ -117,6 +117,8 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font:700 17px Gabarito,sans-s
 #zona{padding-top:14px;min-height:220px}#zona>p{max-width:62ch}
 .lista{list-style:none;margin:0;padding:0}.lista li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--lin);align-items:start}.lista li>i{width:14px;height:100%;min-height:36px;border-radius:4px 7px 4px 7px;background:var(--c)}.lista b{font-weight:650}.lista p{font-size:14.5px;line-height:1.4}
 .ok{color:light-dark(#1c7d48,#6fd19a);font-weight:650}.mal2{color:var(--rojo);font-weight:650}
+.post{list-style:none;margin:0;padding:0}.post li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--lin);align-items:start}.post li.tt{display:block;padding:20px 0 6px;border-bottom:2px solid var(--ink)}.post .nu{display:grid;place-items:center;height:38px;border-radius:5px 10px 5px 11px;background:var(--c);font:700 18px Gabarito,sans-serif}.post b{font-weight:650}.post p{font-size:14.5px;line-height:1.4}.mv{display:flex;gap:4px}.mv button{width:44px;height:44px;border:1.5px solid var(--lin);border-radius:10px;background:var(--bg);font-size:18px;line-height:1}.mv button:disabled{opacity:.35;cursor:default}.pb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#zona a{color:var(--tinta)}
+@media(max-width:520px){.post li{grid-template-columns:34px minmax(0,1fr)}.mv{grid-column:2}}
 .favs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}.fav{border:1.5px solid var(--lin);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}.fav.mejor{border:3px solid light-dark(#1c7d48,#6fd19a)}.fav .mini i{height:9px}.fav dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:4px 0;font-size:14.5px}.fav dd{margin:0;font-weight:650;text-align:right}.fav dd.g{color:light-dark(#1c7d48,#6fd19a)}.fav .fb{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:auto}
 .pega{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.pega input{flex:1 1 240px;min-height:44px;font-size:16px;border:1.5px solid var(--sua);border-radius:10px;background:var(--bg);padding:6px 12px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#18225c;border:1px solid #6d7bc4;color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.22s;z-index:50;max-width:92vw}#toast.si{opacity:1;transform:translate(-50%,0)}
@@ -453,7 +455,7 @@ const nombreDe = c => { const r = plan().find(x => (x.o || []).includes(c)); ret
 const opcion = its => Motor.medir([...its].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([c, i]) => ({ key: c, nombre: nombreDe(c), grupo: null, code: c, secs: [i], ...Motor.seccion(c, i, 'tope') })), { ...st.pref, ayu: 'tope' });
 const creds = o => o.ramos.reduce((a, r) => { const x = plan().find(p => (p.o || []).includes(r.code)); return a + (x ? x.c : RAMOS[r.code].cr); }, 0);
 const secN = (c, i) => RAMOS[c].s[i][0] || 'única';
-const ZONAS = { ramos: 'Ramos', planb: 'Plan B', cabe: 'Qué más cabe', fav: 'Guardados', amigo: 'Con alguien más' };
+const ZONAS = { ramos: 'Ramos', post: 'Cómo postular', planb: 'Plan B', cabe: 'Qué más cabe', fav: 'Guardados', amigo: 'Con alguien más' };
 let filtro = 'todo';
 
 function zRamos(o) {
@@ -489,6 +491,50 @@ function zPlanB(o) {
     : mueve ? `<p>Pide mover ${mueve.d.length === 1 ? 'solo este ramo' : mueve.d.length + ' ramos'}:</p>` + mueve.d.map(x => `<p>${nom(x)}, a la sección ${secN(x.code, x.secs[0])}: <span class="sua">${horario(RAMOS[x.code].s[x.secs[0]])}</span></p>`).join('')
     : `<p class="mal2">${tot === 1 ? 'Sección única: si no quedas, queda fuera' : 'Ninguna otra sección calza con el resto'}</p>`}</div><span></span></li>`).join('')}</ul>`;
 }
+
+// Orden de postulación. El Portal reparte por vueltas: la preferencia 1 de todos según prioridad académica, luego la 2, etc.
+// Si ya te asignaron el ramo, sus otras secciones pierden el turno: por eso va una sección de cada ramo por vuelta
+// (es lo que recomienda Secretaría de Estudios en su video "Asignación de cursos").
+const esIngles = c => /^IDI/.test(c) && /Ingl/.test(RAMOS[c].n);
+const codPortal = c => { const x = plan().find(p => (p.o || []).includes(c)); return x ? cod(x.i) : st.plan[0] === 'o' && (profun() || {})[c] ? cod(c.slice(0, -1)) : cod(c); };
+function ordenPost(o) {
+  const p = st.pref, modo = p.ayu, base = o.ramos.filter(x => !esIngles(x.code)), sec = (c, i) => Motor.seccion(c, i, modo);
+  const malos = v => { let n = 0; v.forEach((m, d) => { for (let b = 0; b < 9; b++) if (m >> b & 1 && (!p.dias[d] || b < p.desde || b > p.hasta || p.bloqueo.includes(d * 9 + b))) n++; }); return n; };
+  const abre = c => { const x = plan().find(q => (q.o || []).includes(c)); return x ? plan().filter(q => q.q.includes(x.i)).length : 0; };
+  const fs = base.map(x => {
+    const mia = sec(x.code, x.secs[0]), otros = o.ramos.filter(y => y !== x), v0 = [0, 1, 2, 3, 4].map(d => otros.reduce((a, y) => a | y.cat[d] | y.ayu[d], 0)), sirve = st.sec[x.code] || todas(x.code);
+    const alt = sirve.filter(i => i !== x.secs[0]).map(i => {
+      const s = sec(x.code, i), v = v0.map((m, d) => m | s.v[d]), con = otros.filter(y => Motor.choca(s.dura, sec(y.code, y.secs[0]).dura));
+      return { i, con, sale: malos(s.v) > malos(mia.v), cu: con.length * 1000 + malos(s.v) * 100 + v.filter(Boolean).length * 3 + v.reduce((a, m) => a + Motor.DIA[m].v, 0) };
+    }).sort((a, b) => a.cu - b.cu);
+    return { x, alt, dir: alt.filter(a => !a.con.length).length, obl: plan().some(q => !q.t && (q.o || []).includes(x.code)) ? 1 : 0, abre: abre(x.code), fija: sirve.length < RAMOS[x.code].s.length };
+  }).sort((a, b) => a.dir - b.dir || a.alt.length - b.alt.length || b.obl - a.obl || b.abre - a.abre);
+  const l = [], n = Math.max(0, ...fs.map(f => f.alt.length));
+  for (let k = 0; k <= n; k++) for (const f of fs) { const a = k ? f.alt[k - 1] : { i: f.x.secs[0], con: [] }; if (a) l.push({ ...a, id: f.x.code + '|' + a.i, c: f.x.code, k, f }); }
+  return { l, fs };
+}
+let todoPost = false;
+const postDe = o => { const { l, fs } = ordenPost(o), k = Exportar.codigo(items(o)), g = st.post && st.post.k === k ? st.post : null, v = g ? l.filter(x => !g.no.includes(x.id)) : l; if (g && g.l) v.sort((a, b) => { const i = g.l.indexOf(a.id), j = g.l.indexOf(b.id); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); }); return { l: v, fs, k, g, quit: l.length - v.length }; };
+const lineaPost = x => { const s = RAMOS[x.c].s[x.i]; return `${codPortal(x.c)} ${nombreDe(x.c)}${s[0] ? ', sección ' + s[0] : ''}`; };
+function zPost(o) {
+  const { l, fs, g, quit } = postDe(o), col = colores(o), mano = !!(g && g.l), ing = o.ramos.filter(x => esIngles(x.code)), cr = creds(o), ver1 = todoPost || l.length <= 18 ? l : l.slice(0, 18);
+  if (!l.length) return `<p>${ing.length ? 'Los ramos de inglés tienen su propia selección en el Portal, así que aquí no hay nada que ordenar.' : 'Agrega ramos y te digo en qué orden ponerlos.'}</p>`;
+  const av = [], par = []; o.ramos.forEach((a, i) => o.ramos.slice(i + 1).forEach(b => { const A = Motor.seccion(a.code, a.secs[0], 'sin'), B = Motor.seccion(b.code, b.secs[0], 'sin'); if (Motor.choca(A.dura, B.dura)) par.push([a, b]); }));
+  par.forEach(([a, b]) => av.push(`<b>${nom(a)} ${/^h?i(?!e)/i.test(nom(b)) ? 'e' : 'y'} ${nom(b)} topan.</b> El sistema no asigna ramos con tope. Si cuenta las ayudantías, te quedas solo con el que pongas más arriba.`));
+  if (cr > 34) av.push(`<b>Son ${cr} créditos y el máximo normal es 34.</b> Deja al final el ramo que menos te importe.`);
+  const fijas = fs.filter(f => f.fija), TIT = ['Primero, tu mejor sección de cada ramo', 'Segundas opciones'], pos = x => l.indexOf(x);
+  return `<p>Ponlos en el Portal en este orden. Se reparte por vueltas: tu preferencia 1 compite en la primera, la 2 en la segunda y así. Cuando ya te dieron un ramo, sus otras secciones pierden el turno, por eso van después.</p>
+  ${av.length ? `<div class="aviso" style="margin-top:12px">${av.map(x => `<p>${x}</p>`).join('')}</div>` : ''}
+  <div class="pb"><button class="bt pri" data-acc="cpost">Copiar la lista</button>${mano || quit ? '<button class="bt" data-acc="rpost">Volver al orden sugerido</button>' : ''}</div>
+  <ol class="post">${ver1.map((x, n) => { const s = RAMOS[x.c].s[x.i], tit = !mano && (!n || ver1[n - 1].k !== x.k) && x.k < 3 ? `<li class="tt"><h3>${TIT[x.k] || 'Por si no te tocó ninguna de las anteriores'}</h3></li>` : '';
+    const nota = x.con.length ? `<p class="mal2">Topa con tu ${x.con.map(y => nom(y) + ' ' + secN(y.code, y.secs[0])).join(' y ')}: solo te la dan si no quedaste ahí</p>` : x.sale ? '<p class="mal2">Se sale de los días u horas que prefieres</p>' : !x.k && RAMOS[x.c].s.length === 1 ? '<p class="sua">Sección única, no tiene repuesto</p>' : '';
+    return tit + `<li class="${col[x.f.x.key] || 'c0'}"><span class="nu">${n + 1}</span><div><b>${nombreDe(x.c)}${s[0] ? ', sección ' + s[0] : ''}</b><p class="sua">${codPortal(x.c)}, ${s[1] || 'profesor por confirmar'}</p><p>${horario(s)}</p>${nota}</div><div class="mv"><button data-pm="${x.id}" data-d="-1" ${n ? '' : 'disabled'} aria-label="Subir ${nombreDe(x.c)} ${secN(x.c, x.i)}">↑</button><button data-pm="${x.id}" data-d="1" ${n < l.length - 1 ? '' : 'disabled'} aria-label="Bajar ${nombreDe(x.c)} ${secN(x.c, x.i)}">↓</button><button data-px="${x.id}" aria-label="Quitar ${nombreDe(x.c)} ${secN(x.c, x.i)}">×</button></div></li>`; }).join('')}</ol>
+  ${ver1.length < l.length ? `<button class="bt" data-acc="tpost">Ver las ${l.length - ver1.length} que faltan</button>` : ''}
+  ${fijas.length ? `<p class="sua" style="margin-top:12px">Dejaste secciones fuera en ${fijas.map(f => nom(f.x)).join(', ')}, así que no las incluí. ${fijas.map(f => `<button class="lnk" data-suelta="${f.x.code}">Incluir todas las de ${nom(f.x)}</button>`).join(' ')}</p>` : ''}
+  ${ing.length ? `<p style="margin-top:12px"><b>Inglés va aparte.</b> ${ing.map(x => nom(x) + ', sección ' + secN(x.code, x.secs[0])).join('. ')}: se elige en su propia selección del Portal.</p>` : ''}
+  <p class="sua" style="margin-top:12px">Van primero los ramos con menos secciones de repuesto. No tengo los cupos ni cuánta gente postula: si sabes que uno se llena rápido, súbelo con la flecha. <a href="https://www.youtube.com/watch?v=XATPWI9aaYk" target="_blank" rel="noopener">Video de Secretaría sobre la asignación</a></p>`;
+}
+function tocaPost(f) { const o = actual(), { l, k, g } = postDe(o), n = { k, l: g ? g.l : null, no: g ? g.no : [] }; f(n, l.map(x => x.id)); st.post = n; antes = JSON.stringify(st); guardar(); pintarZona(); }
 
 // Ramos que entran en los espacios libres del horario en pantalla
 function zCabe(o) {
@@ -530,7 +576,7 @@ function zAmigo(o) {
 function pintarZona() {
   const o = actual(); $('herr').innerHTML = Object.entries(ZONAS).map(([k, t]) => `<button role="tab" data-z="${k}" aria-selected="${k === st.z}">${t}${k === 'fav' && st.fav.length ? ' (' + st.fav.length + ')' : ''}</button>`).join('');
   if (!o) { $('zona').innerHTML = st.fav.length ? zFav() : ''; return; }
-  $('zona').innerHTML = { ramos: zRamos, planb: zPlanB, cabe: zCabe, fav: zFav, amigo: zAmigo }[st.z](o);
+  $('zona').innerHTML = { ramos: zRamos, post: zPost, planb: zPlanB, cabe: zCabe, fav: zFav, amigo: zAmigo }[st.z](o);
 }
 
 // Etapas de la toma de ramos, hora de Chile continental
@@ -585,6 +631,11 @@ $('hoja').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.z) { st.z = d.z; guardar(); pintarZona(); }
   else if (d.filtro) { filtro = d.filtro; pintarZona(); }
+  else if (d.pm) { tocaPost((n, ids) => { const i = ids.indexOf(d.pm), j = i + +d.d; if (j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; n.l = ids; if (j >= 18) todoPost = true; }); const q = $('zona').querySelector(`[data-pm="${d.pm}"][data-d="${d.d}"]:not(:disabled)`) || $('zona').querySelector(`[data-pm="${d.pm}"]:not(:disabled)`); if (q) q.focus(); }
+  else if (d.px) { tocaPost(n => { n.no = [...n.no, d.px]; }); avisar('Quitada de la lista'); }
+  else if (d.acc === 'rpost') { st.post = null; antes = JSON.stringify(st); guardar(); pintarZona(); }
+  else if (d.acc === 'tpost') { todoPost = true; pintarZona(); }
+  else if (d.acc === 'cpost') copia('Orden de postulación, otoño 2027\n' + postDe(actual()).l.map((x, i) => `${i + 1}. ${lineaPost(x)}`).join('\n'), 'Lista copiada');
   else if (d.suma) { const r = plan().find(x => (x.o || []).includes(d.suma) && !ok().includes(x.i)); if (r) st.tomo.push(r.i); else st.extra.push(d.suma); cambio(); avisar(nombreDe(d.suma) + ' agregado. Busqué de nuevo la mejor combinación.'); }
   else if (d.vf) { const f = st.fav[d.vf]; ver = { n: f.n, o: opcion(f.items) }; pintarHoja(); $('hoja').scrollIntoView({ block: 'start' }); }
   else if (d.cf) compartir(st.fav[d.cf].items);
